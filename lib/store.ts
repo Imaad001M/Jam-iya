@@ -9,6 +9,7 @@
 
 import { useSyncExternalStore } from "react";
 import { createSeed } from "./seed.ts";
+import { acceptOffer, applySuggestedOrder, declineOffer } from "./actions.ts";
 import { advanceMonth } from "./simulate.ts";
 import type { DemoState } from "./types.ts";
 
@@ -80,6 +81,18 @@ export function updateDemo(update: (current: DemoState) => DemoState) {
 /** Settle this month and move the clock on (the Fast-forward button). */
 export function fastForward() {
   updateDemo(advanceMonth);
+}
+
+export function acceptBridgeOffer(memberId: string, circleId: string, month: number) {
+  updateDemo((s) => acceptOffer(s, memberId, circleId, month));
+}
+
+export function declineBridgeOffer(memberId: string, circleId: string, month: number) {
+  updateDemo((s) => declineOffer(s, memberId, circleId, month));
+}
+
+export function applyOrder(circleId: string) {
+  updateDemo((s) => applySuggestedOrder(s, circleId));
 }
 
 /** Put everything back to the seed. */

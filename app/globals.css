@@ -180,3 +180,20 @@ fieldset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 .activity > li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--space-md); padding-block: var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); }
 .activity > li > span:first-child { font-size: var(--text-sm); color: var(--color-muted); }
 .activity > li[data-tone="warn"] > span:last-child { color: var(--color-watch); }
+
+/* Panels: a tinted well for a block that needs a decision. */
+.panel { padding: var(--space-lg); border-radius: var(--radius-card); background: var(--color-paper-2); }
+.panel .data-table th, .panel .data-table td { border-bottom-color: var(--color-paper-3); }
+.bridge[data-status="offered"] { box-shadow: inset 4px 0 0 var(--color-accent); }
+.data-table tr[data-highlight] th, .data-table tr[data-highlight] td { font-weight: 500; }
+.data-table tr[data-zero] td, .data-table tr[data-zero] th { color: var(--color-muted); }
+.data-table tfoot th, .data-table tfoot td { border-bottom: 0; }
+
+/* The score: the biggest figure on the member screen. */
+.score { font-size: var(--text-3xl); font-size: calc(var(--text-3xl) * 1.6); line-height: 1; }
+.score[data-band="red"] { color: var(--color-error); }
+.score[data-band="amber"] { color: var(--color-watch); }
+.score[data-band="green"] { color: var(--color-safe); }
+
+/* The nudge reads as a message, set in the body face. */
+.nudge { margin: 0; max-width: 60ch; padding: var(--space-md) var(--space-lg); border-left: 2px solid var(--color-slate); font-size: var(--text-lg); line-height: 1.5; color: var(--color-ink); }

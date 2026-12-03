@@ -6,6 +6,7 @@ import Link from "next/link";
 import { RiskChip, StatusChip } from "@/components/Chips";
 import { EmptyState } from "@/components/EmptyState";
 import { Ring, SeatKey, type SeatState } from "@/components/Ring";
+import { SuggestedOrder } from "@/components/SuggestedOrder";
 import { circleMonths, circleProgress, currentRecipient, isComplete, timelineRows, type TimelineRow } from "@/lib/circle";
 import { formatOMR, monthLabel, ordinalDay } from "@/lib/format";
 import { circleLength, potValue } from "@/lib/rules";
@@ -127,7 +128,9 @@ export function CircleTimeline({ circleId }: { circleId: string }) {
                 <tr key={row.member.id} data-payout={row.payout}>
                   <th scope="row" className="sticky-col">
                     <span className="flex flex-col">
-                      <span className="font-medium">{row.member.name}</span>
+                      <Link href={`/members/${row.member.id}`} className="row-link font-medium">
+                        {row.member.name}
+                      </Link>
                       <span className="text-sm text-muted">{row.member.employer}</span>
                     </span>
                   </th>
@@ -156,9 +159,12 @@ export function CircleTimeline({ circleId }: { circleId: string }) {
           </table>
         </div>
         <p className="text-sm text-muted">
-          Rows are in payout order. The shaded cell in each row is the month that member receives the pot.
+          Rows are in payout order. The outlined cell in each row is the month that member receives the pot. Select a
+          name for their risk breakdown and offers.
         </p>
       </div>
+      {!done ? <SuggestedOrder circle={circle} members={state.members} /> : null}
+
       {/* What happened lately in this circle, newest first */}
       {activity.length > 0 ? (
         <div className="flex flex-col gap-4">
