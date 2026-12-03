@@ -73,3 +73,22 @@ h3 { font-size: var(--text-lg); line-height: 1.25; }
 .ring-seat[data-state="recipient"] { fill: var(--color-ink); stroke: var(--color-ink); }
 .ring-seat[data-state="paid"] { fill: var(--color-accent); stroke: var(--color-accent); }
 .ring-seat[data-state="risk"] { fill: var(--color-alert); stroke: var(--color-alert); }
+
+/* Floating demo controls: a raised surface over the page, bottom right. */
+.demo-panel {
+  position: fixed;
+  right: var(--space-md);
+  bottom: var(--space-md);
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  max-width: calc(100% - 2 * var(--space-md));
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card), 0 1px 2px oklch(20% 0.03 258 / 0.08);
+}
+.demo-panel-status { position: absolute; bottom: calc(100% + var(--space-xs)); right: 0; white-space: nowrap; }
+.demo-panel-status:empty { display: none; }

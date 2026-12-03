@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Public_Sans, Source_Serif_4 } from "next/font/google";
+import { DemoPanel } from "@/components/DemoPanel";
 import { NavLinks } from "@/components/NavLinks";
 import { Ring } from "@/components/Ring";
 import "./globals.css";
@@ -46,11 +47,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <main className="container flex-1 py-10">{children}</main>
 
         <footer className="border-t border-rule">
-          <div className="container flex flex-wrap items-center justify-between gap-2 py-6 text-sm text-muted">
+          {/* Bottom padding leaves room for the floating demo panel. */}
+          <div className="container flex flex-wrap items-center justify-between gap-2 pt-6 pb-28 text-sm text-muted">
             <p>Simulated demo data. No real accounts, payments or credit checks.</p>
             <p>Built for the National Bank of Oman fintech hackathon</p>
           </div>
         </footer>
+
+        <DemoPanel />
       </body>
     </html>
   );

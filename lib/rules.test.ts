@@ -283,3 +283,15 @@ test("accepting a bridge marks the contribution bridged so the pot stays whole",
   assert.equal(result.contributions[0].status, "bridged");
   assert.equal(contributions[0].status, "pending", "input is not mutated");
 });
+
+// Store persistence ----------------------------------------------------------------------
+
+test("saved demo state round-trips and bad saves fall back to null", async () => {
+  const { parseSaved, STORAGE_VERSION } = await import("./store.ts");
+  const state = createSeed();
+  assert.deepEqual(parseSaved(JSON.stringify({ version: STORAGE_VERSION, state })), state);
+  assert.equal(parseSaved(null), null);
+  assert.equal(parseSaved("not json"), null);
+  assert.equal(parseSaved(JSON.stringify({ version: STORAGE_VERSION + 1, state })), null);
+  assert.equal(parseSaved(JSON.stringify({ version: STORAGE_VERSION, state: { members: [] } })), null);
+});
