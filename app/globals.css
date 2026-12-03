@@ -197,3 +197,9 @@ fieldset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 
 /* The nudge reads as a message, set in the body face. */
 .nudge { margin: 0; max-width: 60ch; padding: var(--space-md) var(--space-lg); border-left: 2px solid var(--color-slate); font-size: var(--text-lg); line-height: 1.5; color: var(--color-ink); }
+
+/* Bank dashboard: headline figures; an at-risk count is the only red figure. */
+.stats > div { flex: 1 1 12rem; }
+.figure[data-alert] { color: var(--color-error); }
+.facts dd.text-muted { color: var(--color-muted); }
+@media (max-width: 40rem) { .stats .figure { font-size: var(--text-2xl); } }
