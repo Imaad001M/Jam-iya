@@ -1,0 +1,118 @@
+// The optional AI layer for the member view, kept pure so it can be tested.
+// The route (app/api/explain/route.ts) sends these facts to the model and
+// accepts its reply only if it passes `checkReply`; otherwise the templates in
+// lib/nudge.ts are used. The template is always the source of truth.
+
+import { formatOMR, ordinalDay } from "./format.ts";
+import { nudgeMessage, riskExplanation } from "./nudge.ts";
+import { riskInCircle } from "./rules.ts";
+import type { BridgeAdvance, Circle, Member } from "./types.ts";
+
+export const AI_TIMEOUT_MS = 4000;
+export const NUDGE_MAX_WORDS = 60;
+
+export type ExplainInput = { member: Member; circle: Circle; offer: BridgeAdvance | null };
+
+export type ExplainResult = {
+  explanation: string;
+  nudge: string;
+  source: "ai" | "template";
+  note: string; // plain-language: where the text came from
+};
+
+/** The templates: instant, deterministic, always available. */
+export function templateResult({ member, circle, offer }: ExplainInput, note: string): ExplainResult {
+  const risk = riskInCircle(member, circle);
+  return {
+    explanation: riskExplanation(member, risk),
+    nudge: nudgeMessage(member, circle, offer).text,
+    source: "template",
+    note,
+  };
+}
+
+/** Every fact the model may use, one per line. Nothing else goes in the prompt. */
+export function factSheet({ member, circle, offer }: ExplainInput): string {
+  const risk = riskInCircle(member, circle);
+  const nudge = nudgeMessage(member, circle, offer);
+  const first = member.name.split(" ")[0];
+  const lines = [
+    `Member first name: ${first}`,
+    `Risk score: ${risk.score} out of 100, band ${risk.band} (0 to 29 green, 30 to 59 amber, 60 to 100 red)`,
+    ...risk.factors.map((f) => `Risk factor, ${f.label}: ${f.detail} (+${f.points} points)`),
+    `Circle: ${circle.name}, contribution ${formatOMR(circle.contribution)} a month, due on the ${ordinalDay(circle.dueDay)}`,
+    `Salary lands on the ${ordinalDay(member.paydayDay)} of each month`,
+    `The nudge is ${nudge.when.charAt(0).toLowerCase()}${nudge.when.slice(1)}`,
+  ];
+  if (offer) {
+    lines.push(
+      `Bridge advance: ${offer.status}, ${formatOMR(offer.amount)} with a ${formatOMR(offer.fee)} fee, repaid automatically on payday, the ${ordinalDay(offer.repayOn)}`,
+    );
+  } else {
+    lines.push("Bridge advance: none this month");
+  }
+  lines.push(`Reference nudge (same facts, plain wording): ${nudge.text}`);
+  return lines.join("\n");
+}
+
+export const SYSTEM_PROMPT = `You write short texts for a bank's savings-circle app. This is a simulated demo with invented members.
+
+Use only the facts you are given. Never add a number, amount, date, percentage or name that is not in the facts, and never round or convert amounts: copy them exactly as written (for example "OMR 50.000").
+
+Write two things:
+1. explanation: exactly two sentences, in plain English, explaining the member's risk score to a bank employee. Name the score and band, then the factors that add the most points.
+2. nudge: a short, friendly message to the member, addressed by first name, at most 40 words. It must match the situation in the facts (an open bridge advance offer, an accepted one, or a plain reminder). No emoji, no exclamation marks, no pressure.`;
+
+/** Numbers in a text, normalised: "OMR 1,100.000" -> "1100.000", "28th" -> "28". */
+function numbers(text: string): string[] {
+  return (text.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => n.replace(/,/g, ""));
+}
+
+function sentences(text: string): number {
+  return text
+    .trim()
+    .split(/(?<=[.?!])\s+(?=[A-Z])/)
+    .filter(Boolean).length;
+}
+
+/**
+ * Accept the model's reply only if it is well formed and every number in it
+ * appears in the facts. Returns the problem in plain language, or null.
+ */
+export function checkReply(reply: unknown, facts: string): string | null {
+  if (!reply || typeof reply !== "object") return "the reply was not in the expected format";
+  const { explanation, nudge } = reply as Record<string, unknown>;
+  if (typeof explanation !== "string" || typeof nudge !== "string" || !explanation.trim() || !nudge.trim()) {
+    return "the reply was missing a text";
+  }
+  if (sentences(explanation) !== 2) return "the explanation was not two sentences";
+  if (nudge.trim().split(/\s+/).length > NUDGE_MAX_WORDS) return "the nudge was too long";
+  const known = new Set(numbers(facts));
+  const unknown = numbers(`${explanation} ${nudge}`).filter((n) => !known.has(n));
+  if (unknown.length > 0) return `the reply used a number not in the facts (${unknown[0]})`;
+  return null;
+}
+
+/** Light shape check on the request body; the route answers 400 otherwise. */
+export function parseInput(body: unknown): ExplainInput | null {
+  if (!body || typeof body !== "object") return null;
+  const { member, circle, offer } = body as Record<string, unknown>;
+  const m = member as Member | undefined;
+  const c = circle as Circle | undefined;
+  if (
+    !m ||
+    typeof m.name !== "string" ||
+    typeof m.monthlyIncome !== "number" ||
+    typeof m.paydayDay !== "number" ||
+    !m.history ||
+    !c ||
+    typeof c.name !== "string" ||
+    typeof c.contribution !== "number" ||
+    !Array.isArray(c.payoutOrder) ||
+    !Array.isArray(c.memberIds)
+  ) {
+    return null;
+  }
+  const o = offer && typeof offer === "object" ? (offer as BridgeAdvance) : null;
+  return { member: m, circle: c, offer: o };
+}

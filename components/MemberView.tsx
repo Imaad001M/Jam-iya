@@ -7,11 +7,12 @@ import { RiskChip } from "@/components/Chips";
 import { EmptyState } from "@/components/EmptyState";
 import { SuggestedOrder } from "@/components/SuggestedOrder";
 import { formatOMR, formatPercent, monthLabel, ordinalDay } from "@/lib/format";
-import { nextPayday, nudgeMessage, riskExplanation } from "@/lib/nudge";
+import { nextPayday, nudgeMessage } from "@/lib/nudge";
 import { BRIDGE_FEE_RATE, bridgeReason, riskInCircle } from "@/lib/rules";
 import { demoMonth, isRunning } from "@/lib/simulate";
 import { acceptBridgeOffer, declineBridgeOffer, useDemo } from "@/lib/store";
 import type { BridgeAdvance, Circle, Member } from "@/lib/types";
+import { useExplain } from "@/lib/useExplain";
 
 export function MemberView({ memberId }: { memberId: string }) {
   const state = useDemo();
@@ -187,6 +188,9 @@ function CircleSection({
   const total = risk.factors.reduce((sum, f) => sum + f.points, 0);
   const nudge = nudgeMessage(member, circle, offer);
   const position = circle.payoutOrder.indexOf(member.id);
+  // Template text at once; an AI version replaces it if one arrives in time.
+  const { pending, result: text } = useExplain(member, circle, offer);
+  const source = pending ? "Checking for an AI-written version" : text.note;
 
   return (
     <>
@@ -210,7 +214,10 @@ function CircleSection({
           </div>
 
           <div className="flex flex-col gap-4">
-            <p className="lead">{riskExplanation(member, risk)}</p>
+            <div className="flex flex-col gap-1">
+              <p className="lead" aria-live="polite">{text.explanation}</p>
+              <p className="text-sm text-muted">{source}.</p>
+            </div>
             <table className="data-table">
               <thead>
                 <tr>
@@ -249,7 +256,8 @@ function CircleSection({
             <h2 id={`nudge-${circle.id}`}>Payday nudge</h2>
             <p className="text-sm text-muted">{nudge.when}.</p>
           </div>
-          <blockquote className="nudge">{nudge.text}</blockquote>
+          <blockquote className="nudge" aria-live="polite">{text.nudge}</blockquote>
+          <p className="text-sm text-muted">{source}.</p>
         </section>
       ) : null}
     </>
