@@ -13,7 +13,7 @@ import type { DemoState } from "./types.ts";
 
 export const STORAGE_KEY = "jamiya-demo";
 // Bump when the shape of DemoState or the seed changes, so old saves are ignored.
-export const STORAGE_VERSION = 1;
+export const STORAGE_VERSION = 2;
 
 type Saved = { version: number; state: DemoState };
 

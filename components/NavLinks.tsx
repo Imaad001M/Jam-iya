@@ -9,20 +9,27 @@ const links = [
   { href: "/join", label: "Join" },
 ];
 
-export function NavLinks() {
-  const pathname = usePathname();
+function isActive(href: string, pathname: string | null) {
+  if (!pathname) return false;
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
+
+/** The links themselves. With no pathname (the prerendered shell) nothing is marked active. */
+export function NavList({ pathname = null }: { pathname?: string | null }) {
   return (
     <ul className="flex items-center gap-1">
-      {links.map(({ href, label }) => {
-        const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-        return (
-          <li key={href}>
-            <Link href={href} className="nav-link" aria-current={active ? "page" : undefined}>
-              {label}
-            </Link>
-          </li>
-        );
-      })}
+      {links.map(({ href, label }) => (
+        <li key={href}>
+          <Link href={href} className="nav-link" aria-current={isActive(href, pathname) ? "page" : undefined}>
+            {label}
+          </Link>
+        </li>
+      ))}
     </ul>
   );
+}
+
+/** Reads the URL to mark the current page. Render inside <Suspense> with <NavList /> as the fallback. */
+export function NavLinks() {
+  return <NavList pathname={usePathname()} />;
 }

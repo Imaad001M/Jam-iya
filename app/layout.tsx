@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Public_Sans, Source_Serif_4 } from "next/font/google";
 import { DemoPanel } from "@/components/DemoPanel";
-import { NavLinks } from "@/components/NavLinks";
+import { NavLinks, NavList } from "@/components/NavLinks";
 import { Ring } from "@/components/Ring";
 import "./globals.css";
 
@@ -40,7 +41,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Ring />
               <span>Jam&rsquo;iya</span>
             </Link>
-            <NavLinks />
+            <Suspense fallback={<NavList />}>
+              <NavLinks />
+            </Suspense>
           </nav>
         </header>
 

@@ -1,7 +1,7 @@
 // Synthetic demo data. Every person, employer and number here is invented.
 //
-// Month indexes start at 0 and display as "Month 1". The scripted demo:
-//   Month 1  everyone in Circle A pays on time
+// Month indexes start at 0 and display as "Month 1". The demo opens in Month 2:
+//   Month 1  already done: everyone paid on time, the first member received the pot
 //   Month 2  Faisal pays late (risk 55 amber -> 60 red)
 //   Month 3  Faisal's wallet is short before the due date; his salary lands
 //            after it, so the bank offers a bridge advance
@@ -11,7 +11,7 @@
 //   Circle B (pot OMR 800) needs income >= OMR 2,000
 // Hamed and Fatma earn less than that: use them to show the cap blocking.
 
-import type { Circle, DemoState, Member } from "./types.ts";
+import type { Circle, Contribution, DemoState, Member } from "./types.ts";
 
 export const EMPLOYER_A = "Wadi Freight (fictional)";
 export const EMPLOYER_B = "Ruwi Care Clinic (fictional)";
@@ -177,7 +177,7 @@ const circleA: Circle = {
   payoutOrder: ["aisha", "salim", "priya", "maryam", FAISAL_ID, "joseph"],
   dueDay: 27,
   startMonth: 0,
-  currentMonth: 0,
+  currentMonth: 1, // Month 1 is complete; the demo opens in Month 2
 };
 
 const circleB: Circle = {
@@ -188,15 +188,22 @@ const circleB: Circle = {
   payoutOrder: ["khalid", "noura", "aisha", "layla", "salim", "sara", "ahmed", "rashid"],
   dueDay: 28,
   startMonth: 0,
-  currentMonth: 0,
+  currentMonth: 1,
 };
+
+/** Month 1 is already collected in full for every circle. */
+function firstMonthPaid(circles: Circle[]): Contribution[] {
+  return circles.flatMap((c) =>
+    c.memberIds.map((memberId) => ({ circleId: c.id, memberId, month: 0, status: "paid" as const })),
+  );
+}
 
 /** A fresh copy of the demo state. Reset demo restores this. */
 export function createSeed(): DemoState {
   return structuredClone({
     members,
     circles: [circleA, circleB],
-    contributions: [],
+    contributions: firstMonthPaid([circleA, circleB]),
     advances: [],
     scenario: [
       { month: 1, circleId: CIRCLE_A_ID, memberId: FAISAL_ID, kind: "late" },

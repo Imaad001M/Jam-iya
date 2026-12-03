@@ -3,7 +3,7 @@
 // Floating demo controls, on every screen. Step 6 adds Fast-forward here.
 import { useEffect, useState } from "react";
 import { monthLabel } from "@/lib/format";
-import { resetDemo, useDemo } from "@/lib/store";
+import { getDemoState, resetDemo, useDemo } from "@/lib/store";
 
 export function DemoPanel() {
   const { circles } = useDemo();
@@ -30,7 +30,7 @@ export function DemoPanel() {
         className="btn btn-secondary"
         onClick={() => {
           resetDemo();
-          setStatus("Demo reset to Month 1");
+          setStatus(`Demo reset to ${monthLabel(getDemoState().circles[0]?.currentMonth ?? 0)}`);
         }}
       >
         Reset demo

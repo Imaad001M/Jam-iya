@@ -71,7 +71,7 @@ h3 { font-size: var(--text-lg); line-height: 1.25; }
 /* The signature ring: seats are members, the filled seat is this month's recipient. */
 .ring-seat { fill: var(--color-paper); stroke: var(--color-slate); }
 .ring-seat[data-state="recipient"] { fill: var(--color-ink); stroke: var(--color-ink); }
-.ring-seat[data-state="paid"] { fill: var(--color-accent); stroke: var(--color-accent); }
+.ring-seat[data-state="received"] { fill: var(--color-accent); stroke: var(--color-accent); }
 .ring-seat[data-state="risk"] { fill: var(--color-alert); stroke: var(--color-alert); }
 
 /* Floating demo controls: a raised surface over the page, bottom right. */
@@ -92,3 +92,54 @@ h3 { font-size: var(--text-lg); line-height: 1.25; }
 }
 .demo-panel-status { position: absolute; bottom: calc(100% + var(--space-xs)); right: 0; white-space: nowrap; }
 .demo-panel-status:empty { display: none; }
+
+/* Facts: label over figure, parted by vertical hairlines. */
+.facts { display: flex; flex-wrap: wrap; gap: var(--space-lg) 0; margin: 0; }
+.facts > div { display: flex; flex-direction: column; gap: var(--space-2xs); padding-inline: var(--space-lg); border-left: var(--rule-hair) solid var(--color-rule); }
+.facts > div:first-child { padding-left: 0; border-left: 0; }
+.facts dt { font-size: var(--text-sm); color: var(--color-muted); }
+.facts dd { margin: 0; color: var(--color-ink); }
+
+.ring-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs) var(--space-md); max-width: 22rem; font-size: var(--text-sm); color: var(--color-muted); }
+.ring-legend > span { display: inline-flex; align-items: center; gap: var(--space-xs); }
+
+/* Chips: a word on a tinted wash; the red band and missed use the user's #FF5151 as a fill with ink text. */
+.chip { display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 24px; padding-inline: var(--space-xs); border-radius: var(--radius-control); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; color: var(--color-ink); background: var(--color-paper-2); }
+.chip[data-tone="paid"], .chip[data-tone="risk-green"] { color: var(--color-safe); background: color-mix(in oklab, var(--color-safe) 14%, var(--color-paper)); }
+.chip[data-tone="late"], .chip[data-tone="risk-amber"] { color: var(--color-watch); background: color-mix(in oklab, var(--color-watch) 16%, var(--color-paper)); }
+.chip[data-tone="missed"], .chip[data-tone="risk-red"] { color: var(--color-alert-ink); background: var(--color-alert); }
+.chip[data-tone="bridged"] { color: var(--color-accent-ink); background: var(--color-accent); }
+.chip[data-tone="pending"] { color: var(--color-muted); background: transparent; box-shadow: inset 0 0 0 var(--rule-hair) var(--color-slate); }
+
+/* Tables: sentence-case heads, horizontal hairlines only, no outer box. */
+.data-table, .timeline { width: 100%; border-collapse: collapse; font-size: var(--text-md); }
+.data-table th, .data-table td, .timeline th, .timeline td { padding: var(--space-sm) var(--space-md); text-align: left; vertical-align: middle; border-bottom: var(--rule-hair) solid var(--color-rule); }
+.data-table thead th, .timeline thead th { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); white-space: nowrap; }
+.data-table th:first-child, .data-table td:first-child { padding-left: 0; }
+.data-table tbody th { font-weight: 500; }
+.data-table .text-right { text-align: right; }
+.row-link { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-rule); transition: text-decoration-color var(--dur-micro) var(--ease-out); }
+.row-link:hover { text-decoration-color: var(--color-ink); }
+
+/* Timeline: scrolls sideways on small screens with the member column pinned. */
+.table-scroll { overflow-x: auto; }
+.table-scroll:focus-visible { outline-offset: 4px; }
+.timeline tbody th { font-weight: 400; white-space: nowrap; }
+.timeline td { white-space: nowrap; }
+.timeline .sticky-col { position: sticky; left: 0; z-index: var(--z-raised); background: var(--color-paper); padding-left: 0; }
+.timeline [data-now] { background: var(--color-paper-2); }
+.timeline td[data-pot] { box-shadow: inset 0 0 0 2px var(--color-accent); }
+.timeline tr[data-payout="received"] td, .timeline tr[data-payout="received"] th { color: var(--color-muted); }
+
+/* Loading skeleton: a still well in the shape of what is coming. */
+.skeleton { border-radius: var(--radius-control); background: var(--color-paper-2); }
+
+/* Small screens: facts as a two-column grid without hairlines; a smaller ring. */
+@media (max-width: 40rem) {
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
+  .facts > div { padding-inline: 0; border-left: 0; }
+  .facts > div:first-child { grid-column: 1 / -1; }
+  .ring-large { width: 128px; height: 128px; }
+}
+.data-table td.num { white-space: nowrap; }
+@media (max-width: 40rem) { .hide-sm { display: none; } }
