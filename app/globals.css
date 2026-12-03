@@ -88,7 +88,7 @@ h3 { font-size: var(--text-lg); line-height: 1.25; }
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-card);
   background: var(--color-paper);
-  box-shadow: var(--shadow-card), 0 1px 2px oklch(20% 0.03 258 / 0.08);
+  box-shadow: var(--shadow-raised);
 }
 .demo-panel-status { position: absolute; bottom: calc(100% + var(--space-xs)); right: 0; white-space: nowrap; }
 .demo-panel-status:empty { display: none; }
