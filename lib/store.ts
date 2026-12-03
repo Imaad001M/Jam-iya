@@ -9,11 +9,12 @@
 
 import { useSyncExternalStore } from "react";
 import { createSeed } from "./seed.ts";
+import { advanceMonth } from "./simulate.ts";
 import type { DemoState } from "./types.ts";
 
 export const STORAGE_KEY = "jamiya-demo";
 // Bump when the shape of DemoState or the seed changes, so old saves are ignored.
-export const STORAGE_VERSION = 2;
+export const STORAGE_VERSION = 3;
 
 type Saved = { version: number; state: DemoState };
 
@@ -34,7 +35,8 @@ export function parseSaved(raw: string | null): DemoState | null {
       Array.isArray(s.circles) &&
       Array.isArray(s.contributions) &&
       Array.isArray(s.advances) &&
-      Array.isArray(s.scenario);
+      Array.isArray(s.scenario) &&
+      Array.isArray(s.events);
     return ok ? s : null;
   } catch {
     return null;
@@ -73,6 +75,11 @@ export function updateDemo(update: (current: DemoState) => DemoState) {
   state = update(getDemoState());
   save(state);
   emit();
+}
+
+/** Settle this month and move the clock on (the Fast-forward button). */
+export function fastForward() {
+  updateDemo(advanceMonth);
 }
 
 /** Put everything back to the seed. */

@@ -49,6 +49,8 @@ h3 { font-size: var(--text-lg); line-height: 1.25; }
 .btn-primary:hover { background: color-mix(in oklab, var(--color-accent) 85%, var(--color-ink)); }
 .btn-secondary { background: transparent; color: var(--color-ink); border-color: var(--color-slate); }
 .btn-secondary:hover { background: var(--color-paper-2); }
+.btn-quiet { background: transparent; color: var(--color-muted); }
+.btn-quiet:hover { background: var(--color-paper-2); color: var(--color-ink); }
 
 /* Top bar links: state is colour and a soft well, never a fill. */
 .nav-link {
@@ -90,7 +92,7 @@ h3 { font-size: var(--text-lg); line-height: 1.25; }
   background: var(--color-paper);
   box-shadow: var(--shadow-raised);
 }
-.demo-panel-status { position: absolute; bottom: calc(100% + var(--space-xs)); right: 0; white-space: nowrap; }
+.demo-panel-status { position: absolute; bottom: calc(100% + var(--space-xs)); right: 0; width: max-content; max-width: min(26rem, calc(100vw - 2 * var(--space-md))); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-card); background: var(--color-paper); box-shadow: var(--shadow-raised); color: var(--color-ink); }
 .demo-panel-status:empty { display: none; }
 
 /* Facts: label over figure, parted by vertical hairlines. */
@@ -172,3 +174,9 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--color-fo
 .member-reason[data-kind="block"] { color: var(--color-error); }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 fieldset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+
+/* Activity log: newest first, a word for the tone, never colour alone. */
+.activity { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.activity > li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--space-md); padding-block: var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.activity > li > span:first-child { font-size: var(--text-sm); color: var(--color-muted); }
+.activity > li[data-tone="warn"] > span:last-child { color: var(--color-watch); }

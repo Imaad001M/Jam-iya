@@ -1,23 +1,34 @@
 "use client";
 
-// Floating demo controls, on every screen. Step 6 adds Fast-forward here.
+// Floating demo controls, on every screen: the simulated clock, Fast-forward and Reset.
 import { useEffect, useState } from "react";
 import { monthLabel } from "@/lib/format";
-import { getDemoState, resetDemo, useDemo } from "@/lib/store";
+import { allComplete, demoMonth } from "@/lib/simulate";
+import { fastForward, getDemoState, resetDemo, useDemo } from "@/lib/store";
 
 export function DemoPanel() {
-  const { circles } = useDemo();
+  const state = useDemo();
   const [status, setStatus] = useState("");
 
-  // Clear the "Demo reset" message after a moment.
+  // Clear the message after a moment; long enough to read aloud.
   useEffect(() => {
     if (!status) return;
-    const t = window.setTimeout(() => setStatus(""), 2400);
+    const t = window.setTimeout(() => setStatus(""), 6000);
     return () => window.clearTimeout(t);
   }, [status]);
 
-  // The simulated clock is shared: every circle advances together.
-  const month = circles[0]?.currentMonth ?? 0;
+  const month = demoMonth(state);
+  const done = allComplete(state);
+
+  function onFastForward() {
+    const before = getDemoState().events.length;
+    fastForward();
+    const after = getDemoState();
+    const added = after.events.slice(before);
+    // Lead with what needs attention: a late payment or an offer, else a payout.
+    const headline = added.find((e) => e.tone === "warn") ?? added[0];
+    setStatus(`Now ${monthLabel(demoMonth(after))}. ${headline ? headline.text : "All contributions collected."}`);
+  }
 
   return (
     <aside className="demo-panel" aria-label="Demo controls">
@@ -25,17 +36,22 @@ export function DemoPanel() {
         <span className="text-sm text-muted">Simulated clock</span>
         <span className="figure text-lg">{monthLabel(month)}</span>
       </div>
-      <button
-        type="button"
-        className="btn btn-secondary"
-        onClick={() => {
-          resetDemo();
-          setStatus(`Demo reset to ${monthLabel(getDemoState().circles[0]?.currentMonth ?? 0)}`);
-        }}
-      >
-        Reset demo
-      </button>
-      <p className="demo-panel-status text-sm text-muted" role="status" aria-live="polite">
+      <div className="flex items-center gap-2">
+        <button type="button" className="btn btn-secondary" onClick={onFastForward} disabled={done}>
+          {done ? "All circles complete" : "Fast-forward month"}
+        </button>
+        <button
+          type="button"
+          className="btn btn-quiet"
+          onClick={() => {
+            resetDemo();
+            setStatus(`Demo reset to ${monthLabel(demoMonth(getDemoState()))}.`);
+          }}
+        >
+          Reset demo
+        </button>
+      </div>
+      <p className="demo-panel-status text-sm" role="status" aria-live="polite">
         {status}
       </p>
     </aside>

@@ -87,10 +87,19 @@ export type ScenarioEvent =
   | { month: number; circleId: string; memberId: string; kind: "late" }
   | { month: number; circleId: string; memberId: string; kind: "short"; walletBalance: number };
 
+/** One line in the "what happened" log, written by Fast-forward. */
+export type DemoEvent = {
+  month: number; // the month it happened in
+  circleId?: string; // the circle it concerns, if any
+  tone: "good" | "info" | "warn";
+  text: string;
+};
+
 export type DemoState = {
   members: Member[];
   circles: Circle[];
   contributions: Contribution[];
   advances: BridgeAdvance[];
   scenario: ScenarioEvent[];
+  events: DemoEvent[]; // newest last
 };

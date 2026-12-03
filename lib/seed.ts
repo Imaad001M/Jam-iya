@@ -3,8 +3,11 @@
 // Month indexes start at 0 and display as "Month 1". The demo opens in Month 2:
 //   Month 1  already done: everyone paid on time, the first member received the pot
 //   Month 2  Faisal pays late (risk 55 amber -> 60 red)
-//   Month 3  Faisal's wallet is short before the due date; his salary lands
-//            after it, so the bank offers a bridge advance
+//   Month 3, 4  everyone pays on time
+//   Month 5  Faisal's turn to receive the pot. His wallet is short before the
+//            27th and his salary lands on the 28th, so the bank offers a bridge
+//            advance, and the suggested order moves him after Joseph.
+// Three clicks of Fast-forward reach Month 5.
 //
 // Affordability: a pot must be at most 40% of monthly income, so
 //   Circle A (pot OMR 300) needs income >= OMR 750
@@ -204,10 +207,14 @@ export function createSeed(): DemoState {
     members,
     circles: [circleA, circleB],
     contributions: firstMonthPaid([circleA, circleB]),
+    events: [
+      { month: 0, circleId: CIRCLE_A_ID, tone: "good", text: "Month 1 collected in full. Aisha Al Balushi received the OMR 300.000 pot." },
+      { month: 0, circleId: CIRCLE_B_ID, tone: "good", text: "Month 1 collected in full. Khalid Al Mamari received the OMR 800.000 pot." },
+    ],
     advances: [],
     scenario: [
       { month: 1, circleId: CIRCLE_A_ID, memberId: FAISAL_ID, kind: "late" },
-      { month: 2, circleId: CIRCLE_A_ID, memberId: FAISAL_ID, kind: "short", walletBalance: 20 },
+      { month: 4, circleId: CIRCLE_A_ID, memberId: FAISAL_ID, kind: "short", walletBalance: 20 },
     ],
   });
 }

@@ -9,6 +9,7 @@ import { Ring, SeatKey, type SeatState } from "@/components/Ring";
 import { circleMonths, circleProgress, currentRecipient, isComplete, timelineRows, type TimelineRow } from "@/lib/circle";
 import { formatOMR, monthLabel, ordinalDay } from "@/lib/format";
 import { circleLength, potValue } from "@/lib/rules";
+import { latestEvents } from "@/lib/simulate";
 import { useDemo } from "@/lib/store";
 
 function seatState(row: TimelineRow): SeatState {
@@ -43,6 +44,9 @@ export function CircleTimeline({ circleId }: { circleId: string }) {
   }
 
   const pot = potValue(circle);
+  const activity = latestEvents(state)
+    .filter((e) => e.circleId === circle.id)
+    .reverse();
   const months = circleMonths(circle);
   const rows = timelineRows(state, circle);
   const recipient = currentRecipient(state, circle);
@@ -155,6 +159,20 @@ export function CircleTimeline({ circleId }: { circleId: string }) {
           Rows are in payout order. The shaded cell in each row is the month that member receives the pot.
         </p>
       </div>
+      {/* What happened lately in this circle, newest first */}
+      {activity.length > 0 ? (
+        <div className="flex flex-col gap-4">
+          <h2>Latest activity</h2>
+          <ul className="activity">
+            {activity.map((e, i) => (
+              <li key={`${e.month}-${i}`} data-tone={e.tone}>
+                <span>{monthLabel(e.month)}</span>
+                <span>{e.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </section>
   );
 }
