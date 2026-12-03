@@ -305,7 +305,7 @@ export function maybeOfferBridge(member: Member, circle: Circle, month: number):
 
 /** Plain-language summary of a bridge offer. */
 export function bridgeReason(advance: BridgeAdvance, member: Member, circle: Circle): string {
-  return `${member.name} is ${formatOMR(advance.amount)} short of the ${formatOMR(circle.contribution)} due on the ${ordinalDay(circle.dueDay)}. Salary lands on the ${ordinalDay(advance.repayOn)}, so the bank covers the gap for a ${formatOMR(advance.fee)} fee (${formatPercent(BRIDGE_FEE_RATE)}), repaid on payday`;
+  return `${member.name} is ${formatOMR(advance.amount)} short of the ${formatOMR(circle.contribution)} due on the ${ordinalDay(circle.dueDay)}. Salary lands on the ${ordinalDay(advance.repayOn)}, so the bank covers the gap for a fee of ${formatOMR(advance.fee)} (${formatPercent(BRIDGE_FEE_RATE)}), repaid on payday`;
 }
 
 /**
