@@ -93,21 +93,21 @@ export function checkEligibility(member: Member, circle: Circle): Eligibility {
   }
 
   // 2. Affordability cap: pot <= 40% of monthly income
-  const seats = circle.memberIds.includes(member.id)
-    ? circle.memberIds.length
-    : circle.memberIds.length + 1;
+  const joining = !circle.memberIds.includes(member.id);
+  const seats = joining ? circle.memberIds.length + 1 : circle.memberIds.length;
+  const seatNote = joining ? "with their seat added, " : "";
   const pot = roundOMR(circle.contribution * seats);
   const limit = roundOMR(member.monthlyIncome * AFFORDABILITY_CAP);
   if (pot > limit) {
     allowed = false;
     reasons.push({
       kind: "block",
-      text: `Blocked: pot ${formatOMR(pot)} is above ${formatPercent(AFFORDABILITY_CAP)} of income ${formatOMR(member.monthlyIncome)} (limit ${formatOMR(limit)}). This pot needs an income of at least ${formatOMR(minIncomeForPot(pot))}`,
+      text: `Blocked: ${seatNote}pot ${formatOMR(pot)} is above ${formatPercent(AFFORDABILITY_CAP)} of income ${formatOMR(member.monthlyIncome)} (limit ${formatOMR(limit)}). This pot needs an income of at least ${formatOMR(minIncomeForPot(pot))}`,
     });
   } else {
     reasons.push({
       kind: "pass",
-      text: `Pot ${formatOMR(pot)} is within ${formatPercent(AFFORDABILITY_CAP)} of income ${formatOMR(member.monthlyIncome)} (limit ${formatOMR(limit)})`,
+      text: `${joining ? "With their seat added, pot" : "Pot"} ${formatOMR(pot)} is within ${formatPercent(AFFORDABILITY_CAP)} of income ${formatOMR(member.monthlyIncome)} (limit ${formatOMR(limit)})`,
     });
   }
 

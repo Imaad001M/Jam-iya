@@ -6,7 +6,7 @@ import Link from "next/link";
 import { RiskChip, StatusChip } from "@/components/Chips";
 import { EmptyState } from "@/components/EmptyState";
 import { Ring, SeatKey, type SeatState } from "@/components/Ring";
-import { circleMonths, currentRecipient, isComplete, timelineRows, type TimelineRow } from "@/lib/circle";
+import { circleMonths, circleProgress, currentRecipient, isComplete, timelineRows, type TimelineRow } from "@/lib/circle";
 import { formatOMR, monthLabel, ordinalDay } from "@/lib/format";
 import { circleLength, potValue } from "@/lib/rules";
 import { useDemo } from "@/lib/store";
@@ -50,7 +50,7 @@ export function CircleTimeline({ circleId }: { circleId: string }) {
   const length = circleLength(circle);
   const progress = done
     ? `Complete: all ${length} members have received the pot`
-    : `${monthLabel(circle.currentMonth)} of ${length}`;
+    : `${circleProgress(circle)}, ${monthLabel(circle.currentMonth)} on the demo clock`;
   const ringLabel = `Payout ring: ${rows.filter((r) => r.payout === "received").length} of ${length} members have received the pot${recipient && !done ? `, ${recipient.name} receives this month` : ""}`;
 
   return (

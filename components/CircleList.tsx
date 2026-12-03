@@ -3,9 +3,9 @@
 // The list of circles in the demo, each linking to its timeline.
 import Link from "next/link";
 import { EmptyState } from "@/components/EmptyState";
-import { isComplete } from "@/lib/circle";
-import { formatOMR, monthLabel } from "@/lib/format";
-import { circleLength, potValue } from "@/lib/rules";
+import { circleProgress } from "@/lib/circle";
+import { formatOMR } from "@/lib/format";
+import { potValue } from "@/lib/rules";
 import { useDemo } from "@/lib/store";
 
 export function CircleList() {
@@ -43,7 +43,7 @@ export function CircleList() {
             <td className="num text-right hide-sm">{formatOMR(c.contribution)}</td>
             <td className="num text-right">{formatOMR(potValue(c))}</td>
             <td className="text-muted">
-              {isComplete(c) ? "Complete" : `${monthLabel(c.currentMonth)} of ${circleLength(c)}`}
+              {circleProgress(c)}
             </td>
           </tr>
         ))}
