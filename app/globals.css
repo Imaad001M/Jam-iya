@@ -1,0 +1,75 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand (user palette 8CAEDD, FF5151, DEF2FE, 647896)
+ * paper: oklch(95% 0.027 234) · accent: oklch(74.3% 0.078 256.6) · display: Source Serif 4 · body: Public Sans
+ * nav: top bar, wordmark and three destinations · signature: the six-seat ring, one seat per member, the month's recipient filled · states: empty (step 1)
+ * axes: light/roman-serif/cool · posture: full palette (field #DEF2FE, signal #8CAEDD, seal #FF5151 for risk only, slate #647896 for marks) · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H3 E4 S4 R4 V4 · weakest: H, the screens are empty until the store lands; empty states say what belongs there and nothing more */
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
+
+/* App type scale stays fixed (1.2 ratio); heads are one weight. */
+:root {
+  --display-weight: 600;
+  --bar-height: 64px;
+}
+
+h1 { font-size: var(--text-2xl); line-height: 1.15; }
+h2 { font-size: var(--text-xl); line-height: 1.2; }
+h3 { font-size: var(--text-lg); line-height: 1.25; }
+
+/* Large figures use the serif with tabular numerals. */
+.figure {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: var(--tracking-display);
+}
+
+/* Controls: one primary fill (the user's #8CAEDD with ink text), one quiet secondary. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 40px;
+  padding-inline: var(--space-md);
+  border-radius: var(--radius-control);
+  border: var(--rule-hair) solid transparent;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
+.btn-primary { background: var(--color-accent); color: var(--color-accent-ink); }
+.btn-primary:hover { background: color-mix(in oklab, var(--color-accent) 85%, var(--color-ink)); }
+.btn-secondary { background: transparent; color: var(--color-ink); border-color: var(--color-slate); }
+.btn-secondary:hover { background: var(--color-paper-2); }
+
+/* Top bar links: state is colour and a soft well, never a fill. */
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding-inline: var(--space-sm);
+  border-radius: var(--radius-control);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.nav-link:hover { color: var(--color-ink); background: var(--color-paper-2); }
+.nav-link[aria-current="page"] { color: var(--color-ink); background: var(--color-paper-3); }
+
+.wordmark { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-lg); letter-spacing: var(--tracking-display); color: var(--color-ink); text-decoration: none; }
+
+/* The signature ring: seats are members, the filled seat is this month's recipient. */
+.ring-seat { fill: var(--color-paper); stroke: var(--color-slate); }
+.ring-seat[data-state="recipient"] { fill: var(--color-ink); stroke: var(--color-ink); }
+.ring-seat[data-state="paid"] { fill: var(--color-accent); stroke: var(--color-accent); }
+.ring-seat[data-state="risk"] { fill: var(--color-alert); stroke: var(--color-alert); }

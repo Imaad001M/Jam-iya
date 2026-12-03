@@ -1,0 +1,20 @@
+[
+ {
+  "mode": "build",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "brand",
+  "axes": "light/roman-serif/cool",
+  "nav": "top bar, wordmark and three links",
+  "footer": "one line, simulated-data notice",
+  "signature": "six-seat ring",
+  "sections": [
+   "dashboard",
+   "circles",
+   "join"
+  ],
+  "waived": [],
+  "prompt": "Jamiya bank-held savings circle, user palette 8CAEDD FF5151 DEF2FE 647896",
+  "date": "2026-12-03"
+ }
+]

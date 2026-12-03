@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Public_Sans, Source_Serif_4 } from "next/font/google";
+import { NavLinks } from "@/components/NavLinks";
+import { Ring } from "@/components/Ring";
+import "./globals.css";
+
+// Body face: Public Sans. Display and large figures: Source Serif 4.
+const publicSans = Public_Sans({
+  variable: "--font-public-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
+  subsets: ["latin"],
+  weight: ["600"],
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "Jam'iya, a bank-held savings circle",
+  description:
+    "A rotating savings circle where the bank holds the pot, collects on payday and pays out on schedule.",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en" className={`${publicSans.variable} ${sourceSerif.variable}`}>
+      <body className="flex min-h-dvh flex-col">
+        <header className="border-b border-rule">
+          <nav
+            aria-label="Main"
+            className="container flex h-16 items-center justify-between gap-4"
+          >
+            <Link href="/" className="wordmark flex items-center gap-2" aria-label="Jam'iya home">
+              <Ring />
+              <span>Jam&rsquo;iya</span>
+            </Link>
+            <NavLinks />
+          </nav>
+        </header>
+
+        <main className="container flex-1 py-10">{children}</main>
+
+        <footer className="border-t border-rule">
+          <div className="container flex flex-wrap items-center justify-between gap-2 py-6 text-sm text-muted">
+            <p>Simulated demo data. No real accounts, payments or credit checks.</p>
+            <p>Built for the National Bank of Oman fintech hackathon</p>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}
