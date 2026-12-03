@@ -24,7 +24,7 @@ export function SuggestedOrder({ circle, members, highlight }: { circle: Circle;
         <h2 id={`order-${circle.id}`}>Suggested payout order for {circle.name}</h2>
         <p className="text-muted">
           Safer members receive first and riskier members later.
-          {locked > 0 ? ` The ${locked} members who have already received the pot stay where they are.` : ""}
+          {locked === 1 ? " The member who has already received the pot stays where they are." : locked > 1 ? ` The ${locked} members who have already received the pot stay where they are.` : ""}
         </p>
       </div>
       <table className="data-table">
