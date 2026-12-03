@@ -203,3 +203,10 @@ fieldset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 .figure[data-alert] { color: var(--color-error); }
 .facts dd.text-muted { color: var(--color-muted); }
 @media (max-width: 40rem) { .stats .figure { font-size: var(--text-2xl); } }
+
+/* Phones: the demo panel docks as one row on the bottom edge, so it never sits on top of a reason. */
+@media (max-width: 40rem) {
+  .demo-panel { left: 0; right: 0; bottom: 0; max-width: none; flex-wrap: nowrap; justify-content: space-between; gap: var(--space-sm); border-radius: 0; padding-bottom: calc(var(--space-sm) + env(safe-area-inset-bottom)); }
+  .demo-panel-label { display: none; }
+  .demo-panel-status { left: var(--space-sm); right: var(--space-sm); width: auto; max-width: none; bottom: calc(100% + var(--space-xs)); }
+}

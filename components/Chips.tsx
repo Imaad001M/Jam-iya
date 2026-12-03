@@ -28,10 +28,10 @@ export function StatusChip({ status, dueDay }: { status: CellStatus; dueDay: num
 
 const bandText: Record<RiskBand, string> = { green: "Green", amber: "Amber", red: "Red" };
 
-export function RiskChip({ risk }: { risk: Risk }) {
+export function RiskChip({ risk, bandOnly = false }: { risk: Risk; bandOnly?: boolean }) {
   return (
     <span className="chip" data-tone={`risk-${risk.band}`}>
-      <span className="num">{risk.score}</span> {bandText[risk.band]}
+      {bandOnly ? null : <span className="num">{risk.score}</span>} {bandText[risk.band]}
     </span>
   );
 }

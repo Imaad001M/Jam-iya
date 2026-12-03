@@ -24,7 +24,7 @@ export function MemberView({ memberId }: { memberId: string }) {
         <h1>Member not found</h1>
         <EmptyState title="This member is not in the demo" body="Open a circle and pick a member from its timeline." />
         <p>
-          <Link href="/circles">All circles</Link>
+          <Link href="/circles" className="btn btn-secondary">All circles</Link>
         </p>
       </section>
     );
@@ -70,7 +70,7 @@ export function MemberView({ memberId }: { memberId: string }) {
           </div>
           <div>
             <dt>Contributions</dt>
-            <dd className="figure text-xl">
+            <dd className="figure text-lg">
               {onTime} on time, {late} late, {missed} missed
             </dd>
           </div>
@@ -209,7 +209,7 @@ function CircleSection({
             <span className="figure score" data-band={risk.band}>
               {risk.score}
             </span>
-            <RiskChip risk={risk} />
+            <RiskChip risk={risk} bandOnly />
             <span className="text-sm text-muted">0 to 29 green, 30 to 59 amber, 60 to 100 red</span>
           </div>
 

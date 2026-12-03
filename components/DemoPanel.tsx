@@ -33,12 +33,18 @@ export function DemoPanel() {
   return (
     <aside className="demo-panel" aria-label="Demo controls">
       <div className="flex flex-col">
-        <span className="text-sm text-muted">Simulated clock</span>
+        <span className="demo-panel-label text-sm text-muted">Simulated clock</span>
         <span className="figure text-lg">{monthLabel(month)}</span>
       </div>
       <div className="flex items-center gap-2">
         <button type="button" className="btn btn-secondary" onClick={onFastForward} disabled={done}>
-          {done ? "All circles complete" : "Fast-forward month"}
+          {done ? (
+            "All circles complete"
+          ) : (
+            <span>
+              Fast-forward<span className="hide-sm"> month</span>
+            </span>
+          )}
         </button>
         <button
           type="button"
@@ -48,7 +54,9 @@ export function DemoPanel() {
             setStatus(`Demo reset to ${monthLabel(demoMonth(getDemoState()))}.`);
           }}
         >
-          Reset demo
+          <span>
+            Reset<span className="hide-sm"> demo</span>
+          </span>
         </button>
       </div>
       <p className="demo-panel-status text-sm" role="status" aria-live="polite">

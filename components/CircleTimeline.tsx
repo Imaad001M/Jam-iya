@@ -38,7 +38,7 @@ export function CircleTimeline({ circleId }: { circleId: string }) {
           body="It may have been removed by a demo reset. Go back to the list of circles."
         />
         <p>
-          <Link href="/circles">All circles</Link>
+          <Link href="/circles" className="btn btn-secondary">All circles</Link>
         </p>
       </section>
     );
