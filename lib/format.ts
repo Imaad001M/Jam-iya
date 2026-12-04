@@ -5,10 +5,10 @@ export function roundOMR(value: number): number {
   return Math.round(value * 1000) / 1000;
 }
 
-/** OMR 1,200.000 */
+/** OMR 1,200 for whole amounts; fees keep their baisa: OMR 0.6 */
 export function formatOMR(value: number): string {
   return `OMR ${roundOMR(value).toLocaleString("en-US", {
-    minimumFractionDigits: 3,
+    minimumFractionDigits: 0,
     maximumFractionDigits: 3,
   })}`;
 }

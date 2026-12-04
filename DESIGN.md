@@ -34,7 +34,7 @@ Made with Hallmark (brand build, app scope) and Unslop. The palette is the user'
 Risk is never colour alone: every chip carries its band word and score.
 
 ## Type
-- Display and large figures: Source Serif 4, 600, tabular lining numerals (`.figure`). Money reads `OMR 50.000`.
+- Display and large figures: Source Serif 4, 600, tabular lining numerals (`.figure`). Money reads `OMR 50` (decimals only when an amount has baisa, like a fee: `OMR 0.6`).
 - Body, labels, tables, buttons: Public Sans 400 / 500. Sentence case, untracked, no uppercase labels.
 - Fixed app scale (1.2): h1 `--text-2xl`, h2 `--text-xl`, h3 `--text-lg`, body 16px.
 

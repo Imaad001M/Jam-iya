@@ -55,7 +55,7 @@ export function factSheet({ member, circle, advance }: ExplainInput): string {
 
 export const SYSTEM_PROMPT = `You write short texts for a bank's savings-circle app. This is a simulated demo with invented members.
 
-Use only the facts you are given. Never add a number, amount, date, percentage or name that is not in the facts, and never round or convert amounts: copy them exactly as written (for example "OMR 50.000").
+Use only the facts you are given. Never add a number, amount, date, percentage or name that is not in the facts, and never round or convert amounts: copy them exactly as written (for example "OMR 50" or "OMR 30.6").
 
 Write two things:
 1. explanation: exactly two short sentences explaining the member's risk score to the member. Name the score, then the factors that add the most points.
@@ -63,7 +63,7 @@ Write two things:
 
 The readers may have basic English. Use short sentences and everyday words: say "payout", not "pot"; "we covered you", not "bridge cover". No jargon.`;
 
-/** Numbers in a text, normalised: "OMR 1,100.000" -> "1100.000", "28th" -> "28". */
+/** Numbers in a text, normalised: "OMR 1,100.5" -> "1100.5", "28th" -> "28". */
 function numbers(text: string): string[] {
   return (text.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => n.replace(/,/g, ""));
 }

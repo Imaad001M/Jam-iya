@@ -32,7 +32,9 @@ export function JoinFlow() {
   const [step, setStep] = useState(0);
   const [amount, setAmount] = useState<number | null>(null);
   const [months, setMonths] = useState<number | null>(null);
-  const [agreed, setAgreed] = useState(false);
+  const [agreedMonthly, setAgreedMonthly] = useState(false);
+  const [agreedDeposit, setAgreedDeposit] = useState(false);
+  const agreed = agreedMonthly && agreedDeposit;
   const [error, setError] = useState("");
 
   if (!hydrated) return <div className="skeleton h-64 w-full" aria-busy="true" aria-label="Loading" />;
@@ -178,15 +180,24 @@ export function JoinFlow() {
             </div>
           )}
 
-          <label className="consent">
-            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-            <span>
-              I agree to contribute {formatOMR(amount)} on the {ordinalDay(DRAW_DAY)} of each month for {months} months,
-              and I authorise the bank to hold a refundable deposit of {formatOMR(depositFor(amount))} until the circle
-              ends. If I cannot pay in full, the bank may cover the shortfall and recover it, plus a{" "}
-              {formatPercent(BRIDGE_FEE_RATE)} fee, from my next salary.
-            </span>
-          </label>
+          <fieldset className="flex flex-col gap-3">
+            <legend className="visually-hidden">Your agreement</legend>
+            <label className="consent">
+              <input type="checkbox" checked={agreedMonthly} onChange={(e) => setAgreedMonthly(e.target.checked)} />
+              <span>
+                I agree to contribute {formatOMR(amount)} on the {ordinalDay(DRAW_DAY)} of each month for {months}{" "}
+                months. If I cannot pay in full, the bank may cover the shortfall and recover it, plus a{" "}
+                {formatPercent(BRIDGE_FEE_RATE)} fee, from my next salary.
+              </span>
+            </label>
+            <label className="consent">
+              <input type="checkbox" checked={agreedDeposit} onChange={(e) => setAgreedDeposit(e.target.checked)} />
+              <span>
+                I authorise the bank to take a one-time refundable deposit of {formatOMR(depositFor(amount))} when the
+                circle starts, and to hold it until the circle ends.
+              </span>
+            </label>
+          </fieldset>
 
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" className="btn btn-secondary" onClick={() => setStep(1)}>Back</button>

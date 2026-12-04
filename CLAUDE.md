@@ -42,7 +42,7 @@ Pilot ask for the pitch: a small trial with one employer's staff (shared payday,
 - Business logic in plain TypeScript in `lib/` (pure functions, easy to test)
 - Charts: Recharts only if needed
 - Optional LLM: Anthropic API via one server route `app/api/explain/route.ts`
-- UI: follow `DESIGN.md`, the locked design system (palette #DEF2FE / #8CAEDD / #FF5151 / #647896, tokens in `app/tokens.css`, type, controls). It replaces any earlier colour guidance here. Red (#FF5151) is for risk and blocks only. Light theme, generous spacing, large readable numbers. Currency format: `OMR 50.000` (3 decimals, as the rial uses baisa)
+- UI: follow `DESIGN.md`, the locked design system (palette #DEF2FE / #8CAEDD / #FF5151 / #647896, tokens in `app/tokens.css`, type, controls). It replaces any earlier colour guidance here. Red (#FF5151) is for risk and blocks only. Light theme, generous spacing, large readable numbers. Currency format: `OMR 50` (no decimals for whole amounts; fees keep their baisa, e.g. `OMR 0.6`)
 
 ## Data model (`lib/types.ts`)
 

@@ -19,8 +19,8 @@ const facts = factSheet(input);
 test("fact sheet carries the score, factors, deposit and draw day", () => {
   assert.match(facts, /Risk score: 25 out of 100, band green/);
   assert.match(facts, /Payday: Salary comes on the 30th, after the 28th \(\+10 points\)/);
-  assert.match(facts, /OMR 10\.000 a month for 6 months, collected and drawn on the 28th/);
-  assert.match(facts, /Deposit held by the bank: OMR 15\.000/);
+  assert.match(facts, /OMR 10 a month for 6 months, collected and drawn on the 28th/);
+  assert.match(facts, /Deposit held by the bank: OMR 15/);
 });
 
 test("template result says 'Your' and why it was used", () => {
@@ -33,7 +33,7 @@ test("template result says 'Your' and why it was used", () => {
 test("a reply built only from the facts passes", () => {
   const reply = {
     explanation: "Your risk score is 25 out of 100, in the green band. It comes from a credit score of 560 (+15 points) and salary landing on the 30th (+10 points).",
-    nudge: "Hi Faisal, OMR 10.000 is collected on the 28th, before your salary lands on the 30th. Keeping it in your wallet avoids bridge cover.",
+    nudge: "Hi Faisal, OMR 10 is collected on the 28th, before your salary lands on the 30th. Keeping it in your wallet avoids bridge cover.",
   };
   assert.equal(checkReply(reply, facts), null);
 });
@@ -41,7 +41,7 @@ test("a reply built only from the facts passes", () => {
 test("an invented number is rejected", () => {
   const reply = {
     explanation: "Your risk score is 25 out of 100. You are late 40% of the time.",
-    nudge: "Hi Faisal, OMR 10.000 is collected on the 28th.",
+    nudge: "Hi Faisal, OMR 10 is collected on the 28th.",
   };
   assert.match(checkReply(reply, facts)!, /number not in the facts \(40\)/);
 });

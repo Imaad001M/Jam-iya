@@ -38,8 +38,8 @@ function member(overrides: Partial<Member> = {}): Member {
 // Formatting and basics -------------------------------------------------------
 
 test("currency uses 3 decimals", () => {
-  assert.equal(formatOMR(50), "OMR 50.000");
-  assert.equal(formatOMR(1200.5), "OMR 1,200.500");
+  assert.equal(formatOMR(50), "OMR 50");
+  assert.equal(formatOMR(1200.5), "OMR 1,200.5");
 });
 
 test("pot = contribution x months, deposit = 1.5 months", () => {
@@ -57,7 +57,7 @@ test("40% cap: a pot of OMR 600 needs income of at least OMR 1,500", () => {
   assert.equal(checkEligibility(member({ monthlyIncome: 1500 }), 100, 6).allowed, true);
   const blocked = checkEligibility(member({ monthlyIncome: 1499 }), 100, 6);
   assert.equal(blocked.allowed, false);
-  assert.match(firstBlock(blocked)!, /Over your limit of OMR 599\.600 \(40% of your salary\)/);
+  assert.match(firstBlock(blocked)!, /Over your limit of OMR 599\.6 \(40% of your salary\)/);
 });
 
 test("credit below 500 is blocked, with the score in the reason", () => {
@@ -75,7 +75,7 @@ test("thin-file is not blocked: assessed on salary", () => {
 test("wallet must cover the deposit", () => {
   const e = checkEligibility(member({ walletBalance: 70 }), 50, 3);
   assert.equal(e.allowed, false);
-  assert.match(firstBlock(e)!, /The deposit is OMR 75\.000, but you have OMR 70\.000/);
+  assert.match(firstBlock(e)!, /The deposit is OMR 75, but you have OMR 70/);
 });
 
 // Risk score ------------------------------------------------------------------
