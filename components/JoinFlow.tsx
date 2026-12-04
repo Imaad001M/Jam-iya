@@ -74,7 +74,7 @@ export function JoinFlow() {
       {step === 0 ? (
         <fieldset className="flex flex-col gap-6">
           <legend className="mb-6 flex flex-col gap-1">
-            <span className="h2">How much each month?</span>
+            <span className="h2">Select how much you want to contribute</span>
             <span className="text-muted">You pay it on the {ordinalDay(DRAW_DAY)}.</span>
           </legend>
           <div className="option-grid">
