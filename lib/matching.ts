@@ -11,12 +11,17 @@ import type { Circle, DemoState, Member, Profile } from "./types.ts";
 
 export const YOU_ID = "you";
 
-/** Neutral aliases drawn from Oman's landscape. Unique within a circle. */
+/**
+ * Nicknames drawn from Oman: its scents, landscape, sea and heritage. Unique
+ * within a circle. Each one has a matching icon in components/Avatar.tsx.
+ */
 export const ALIASES = [
-  "Falcon", "Oryx", "Dhow", "Frankincense", "Date Palm", "Wadi", "Sidr", "Pearl",
-  "Gazelle", "Turtle", "Dune", "Jasmine", "Khareef", "Lantern", "Myrrh", "Coral",
-  "Mangrove", "Tahr", "Harbour", "Lagoon", "Saffron", "Comet", "Shell", "Cardamom",
-];
+  "Frankincense", "Bakhoor", "Oud", "Date Palm", "Dhow", "Khanjar", "Falcon", "Kahwa",
+  "Falaj", "Khareef", "Jebel Akhdar", "Damask Rose", "Sea Turtle", "Nizwa Fort", "Pearl", "Crescent",
+  "Kingfish", "Wahiba Sands", "Desert Camp", "Seashell",
+] as const;
+
+export type Alias = (typeof ALIASES)[number];
 
 const PAYDAYS = [25, 26, 27, 28, 30, 1];
 

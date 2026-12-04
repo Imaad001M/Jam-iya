@@ -10,6 +10,7 @@ export function circleSeats(circle: Circle): Seat[] {
   const seats: Seat[] = circle.memberIds.map((id) => ({
     state: id === last ? "latest" : circle.winners.includes(id) ? "won" : "open",
     you: id === YOU_ID,
+    alias: circle.aliases[id],
   }));
   while (seats.length < circle.months) seats.push({ state: "empty" });
   return seats;

@@ -6,6 +6,7 @@
 //   complete: every member has received the pot once; deposits refunded
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Avatar } from "@/components/Avatar";
 import { CircleStatusChip, RiskChip, YouTag } from "@/components/Chips";
 import { EmptyState } from "@/components/EmptyState";
 import { Ring, SeatKey } from "@/components/Ring";
@@ -188,7 +189,7 @@ function MemberList({ circle }: { circle: Circle }) {
         if (!id) {
           return (
             <li key={`empty-${i}`} data-empty>
-              <SeatKey state="empty" />
+              <Avatar state="empty" />
               <span className="text-muted">Searching</span>
             </li>
           );
@@ -197,7 +198,7 @@ function MemberList({ circle }: { circle: Circle }) {
         const isYou = id === YOU_ID;
         return (
           <li key={id} data-you={isYou || undefined}>
-            <SeatKey state={won === -1 ? "open" : won === circle.winners.length - 1 ? "latest" : "won"} you={isYou} />
+            <Avatar alias={circle.aliases[id]} state={won === -1 ? "open" : won === circle.winners.length - 1 ? "latest" : "won"} you={isYou} />
             <span className="font-medium">{circle.aliases[id]}</span>
             {isYou ? <YouTag /> : null}
             <span className="ml-auto text-sm text-muted">
