@@ -6,13 +6,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BUREAU_RESULTS, DEMO_PROFILES } from "@/lib/seed";
 import { formatSalary } from "@/lib/format";
-import { you } from "@/lib/matching";
-import { signUpUser, useDemo, useHydrated } from "@/lib/store";
+import { signUpUser, useHydrated } from "@/lib/store";
 import type { Profile } from "@/lib/types";
 
 export function SignUp() {
   const router = useRouter();
-  const me = you(useDemo());
   const hydrated = useHydrated();
   const [name, setName] = useState("");
   const [income, setIncome] = useState("800");
@@ -51,23 +49,8 @@ export function SignUp() {
 
   return (
     <div className="flex flex-col gap-12">
-      <section className="flex flex-col gap-4">
-        <h1>{me ? "Change person" : "Sign up"}</h1>
-        <div className="disclosure">
-          <h3>We check 2 things</h3>
-          <ul>
-            <li>
-              <strong>Your credit score.</strong> It must be 500 or more. No score yet? We check your salary instead.
-            </li>
-            <li>
-              <strong>Your salary.</strong> What you pay each month can be at most 40% of your monthly salary.
-            </li>
-          </ul>
-        </div>
-      </section>
-
       <section className="flex flex-col gap-4" aria-labelledby="people-heading">
-        <h2 id="people-heading">Quick start: pick a person</h2>
+        <h1 id="people-heading" className="h2">Quick start: pick a person</h1>
         <ul className="persona-grid">
           {DEMO_PROFILES.map((p) => (
             <li key={p.key}>
@@ -81,6 +64,17 @@ export function SignUp() {
             </li>
           ))}
         </ul>
+        <div className="disclosure mt-4">
+          <h3>We check 2 things</h3>
+          <ul>
+            <li>
+              <strong>Your credit score.</strong> It must be 500 or more. No score yet? We check your salary instead.
+            </li>
+            <li>
+              <strong>Your salary.</strong> What you pay each month can be at most 40% of your monthly salary.
+            </li>
+          </ul>
+        </div>
       </section>
 
       <section className="flex flex-col gap-6 border-t border-rule pt-10" aria-labelledby="own-heading">
