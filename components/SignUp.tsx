@@ -7,12 +7,13 @@ import { useState } from "react";
 import { BUREAU_RESULTS, DEMO_PROFILES } from "@/lib/seed";
 import { formatOMR, ordinalDay } from "@/lib/format";
 import { you } from "@/lib/matching";
-import { signUpUser, useDemo } from "@/lib/store";
+import { signUpUser, useDemo, useHydrated } from "@/lib/store";
 import type { Profile } from "@/lib/types";
 
 export function SignUp() {
   const router = useRouter();
   const me = you(useDemo());
+  const hydrated = useHydrated();
   const [name, setName] = useState("");
   const [income, setIncome] = useState("800");
   const [payday, setPayday] = useState("25");
@@ -46,12 +47,14 @@ export function SignUp() {
 
   const show = (field: keyof typeof errors) => (tried ? errors[field] : "");
 
+  if (!hydrated) return <div className="skeleton h-64 w-full" aria-busy="true" aria-label="Loading" />;
+
   return (
     <div className="flex flex-col gap-12">
       <section className="flex flex-col gap-4">
         <h1>{me ? "Change who is signed in" : "Sign up"}</h1>
         <div className="disclosure">
-          <h2 className="text-lg">Before you join, we check two things</h2>
+          <h3>Before you join, we check two things</h3>
           <ul>
             <li>
               <strong>Your credit score</strong>, from the credit bureau. Below 500 cannot join. With no history yet, we

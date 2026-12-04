@@ -283,7 +283,7 @@ fieldset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 /* Inbox: newest first, unread with a maroon edge. */
 .inbox { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: var(--rule-hair) solid var(--color-rule); }
 .inbox > li { display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-md) var(--space-md) var(--space-md) var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); }
-.inbox > li[data-unread] { box-shadow: inset 3px 0 0 var(--color-maroon); background: var(--color-paper-2); }
+.inbox > li[data-unread] { box-shadow: inset 4px 0 0 var(--color-maroon); background: var(--color-paper-2); }
 .inbox h2 { max-width: none; }
 
 /* Demo switch: a labelled checkbox among the demo buttons. */

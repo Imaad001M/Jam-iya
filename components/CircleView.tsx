@@ -149,16 +149,16 @@ function Running({ state, circle, me }: { state: DemoState; circle: Circle; me: 
 
       <YourPosition circle={circle} me={me} advance={advance} depositHeld={deposit?.status === "held"} state={state} />
 
-      <section className="grid gap-10 md:grid-cols-2">
-        <div className="flex flex-col gap-4">
+      <div className="grid gap-10 md:grid-cols-2">
+        <section className="flex flex-col gap-4" aria-labelledby="members-heading">
           <div className="flex flex-col gap-1">
-            <h2>Members</h2>
+            <h2 id="members-heading">Members</h2>
             <p className="text-sm text-muted">Anonymous: aliases only, never names.</p>
           </div>
           <MemberList circle={circle} />
-        </div>
+        </section>
         <DrawHistory state={state} circle={circle} />
-      </section>
+      </div>
     </>
   );
 }
@@ -209,9 +209,9 @@ function MemberList({ circle }: { circle: Circle }) {
 function DrawHistory({ state, circle }: { state: DemoState; circle: Circle }) {
   const pot = potValue(circle.contribution, circle.months);
   return (
-    <div className="flex flex-col gap-4">
+    <section className="flex flex-col gap-4" aria-labelledby="draws-heading">
       <div className="flex flex-col gap-1">
-        <h2>Draws</h2>
+        <h2 id="draws-heading">Draws</h2>
         <p className="text-sm text-muted">Each draw has a code: the seed of its randomizer, so it can be re-run and checked.</p>
       </div>
       {circle.winners.length === 0 ? (
@@ -248,7 +248,7 @@ function DrawHistory({ state, circle }: { state: DemoState; circle: Circle }) {
           </tbody>
         </table>
       )}
-    </div>
+    </section>
   );
 }
 

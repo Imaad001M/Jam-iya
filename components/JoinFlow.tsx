@@ -61,7 +61,7 @@ export function JoinFlow() {
   }
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-12">
       <div className="flex flex-col gap-4">
         <h1>Join a circle</h1>
         <ol className="stepper" aria-label="Steps">

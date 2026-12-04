@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useDemo } from "@/lib/store";
 
 const links = [
-  { href: "/", label: "Circles" },
+  { href: "/", label: "My circles" },
   { href: "/join", label: "Join" },
   { href: "/notifications", label: "Inbox" },
 ];
