@@ -5,11 +5,11 @@
 //   active:   countdown to the next draw, the ring, your position, the draws so far
 //   complete: every member has received the pot once; deposits refunded
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { CircleStatusChip, RiskChip, YouTag } from "@/components/Chips";
 import { EmptyState } from "@/components/EmptyState";
+import { Finale } from "@/components/ThankYou";
 import { Ring, SeatKey } from "@/components/Ring";
 import { circleSeats } from "@/components/view";
 import { circleTitle, dateLabel, formatOMR, formatPercent } from "@/lib/format";
@@ -90,7 +90,6 @@ function WaitingRoom({ circle }: { circle: Circle }) {
 // --- Active and complete ----------------------------------------------------------
 
 function Running({ state, circle, me }: { state: DemoState; circle: Circle; me: Member }) {
-  const router = useRouter();
   const [reveal, setReveal] = useState<number | null>(null);
   const [seen, setSeen] = useState(circle.winners.length);
   // A new draw since this screen opened: play the reveal (adjusting state during render, per React docs).
@@ -103,28 +102,22 @@ function Running({ state, circle, me }: { state: DemoState; circle: Circle; me: 
   const advance =
     state.advances.filter((a) => a.circleId === circle.id && a.memberId === YOU_ID).at(-1) ?? null;
   const deposit = state.deposits.find((d) => d.circleId === circle.id && d.memberId === YOU_ID);
-  const pot = potValue(circle.contribution, circle.months);
-
   return (
     <>
-      {reveal !== null ? <DrawReveal key={reveal} circle={circle} index={reveal} onClose={() => {
-            setReveal(null);
-            // The last payout closes the circle: go to its thank-you page.
-            if (circle.status === "complete" && reveal === circle.months - 1) router.push(`/circles/${circle.id}/thank-you`);
-          }} /> : null}
+      {reveal !== null ? <DrawReveal key={reveal} circle={circle} index={reveal} onClose={() => setReveal(null)} /> : null}
 
-      <section className="grid items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)]" aria-labelledby="next-heading">
-        <div className="flex flex-col items-center gap-4">
-          <Ring seats={circleSeats(circle)} size={200} className="ring-large" label={`${circle.winners.length} of ${circle.months} people paid`} />
-          <div className="ring-legend">
-            <span><SeatKey state="open" /> Waiting</span>
-            <span><SeatKey state="won" /> Paid</span>
-            <span><SeatKey state="latest" /> Just paid</span>
-            <span><SeatKey state="open" you /> You</span>
+      {next ? (
+        <section className="grid items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)]" aria-labelledby="next-heading">
+          <div className="flex flex-col items-center gap-4">
+            <Ring seats={circleSeats(circle)} size={200} className="ring-large" label={`${circle.winners.length} of ${circle.months} people paid`} />
+            <div className="ring-legend">
+              <span><SeatKey state="open" /> Waiting</span>
+              <span><SeatKey state="won" /> Paid</span>
+              <span><SeatKey state="latest" /> Just paid</span>
+              <span><SeatKey state="open" you /> You</span>
+            </div>
           </div>
-        </div>
 
-        {next ? (
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-2">
               <h2 id="next-heading">Next payout</h2>
@@ -139,20 +132,10 @@ function Running({ state, circle, me }: { state: DemoState; circle: Circle; me: 
             </div>
             <DrawTrack circle={circle} />
           </div>
-        ) : (
-          <div className="flex flex-col items-start gap-4">
-            <div className="flex flex-col gap-2">
-              <h2 id="next-heading">Finished</h2>
-              <p className="lead">
-                Everyone got {formatOMR(pot)}. Your {formatOMR(depositFor(circle.contribution))} deposit is back in your
-                wallet.
-              </p>
-            </div>
-            <Link href={`/circles/${circle.id}/thank-you`} className="btn btn-primary">View your circle summary</Link>
-            <DrawTrack circle={circle} />
-          </div>
-        )}
-      </section>
+        </section>
+      ) : (
+        <Finale circle={circle} me={me} />
+      )}
 
       <YourPosition circle={circle} me={me} advance={advance} depositHeld={deposit?.status === "held"} state={state} />
 

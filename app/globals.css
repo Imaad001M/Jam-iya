@@ -355,7 +355,7 @@ fieldset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 
 /* The thank-you page: centred, one idea, the ring lighting up seat by seat */
 .finale { display: flex; flex-direction: column; align-items: center; gap: var(--space-xl); padding-block: var(--space-xl) var(--space-2xl); text-align: center; }
-.finale h1 { font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1.05; color: var(--color-maroon); overflow-wrap: break-word; min-width: 0; }
+.finale .finale-title { font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1.05; color: var(--color-maroon); overflow-wrap: break-word; min-width: 0; }
 .finale-copy { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); }
 .finale-facts { justify-content: center; text-align: left; }
 .finale-tagline { align-items: center; font-size: clamp(2rem, 5vw, 3.2rem); }

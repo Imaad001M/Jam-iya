@@ -5,6 +5,7 @@
 // English and Arabic. The ring lights up seat by seat (CSS only; still with
 // reduced motion).
 import Link from "next/link";
+import { createElement } from "react";
 import { EmptyState } from "@/components/EmptyState";
 import { Ring } from "@/components/Ring";
 import { circleSeats } from "@/components/view";
@@ -12,6 +13,7 @@ import { circleTitle, dateLabel, formatOMR } from "@/lib/format";
 import { YOU_ID } from "@/lib/matching";
 import { DRAW_DAY, depositFor, potValue } from "@/lib/rules";
 import { useDemo, useHydrated } from "@/lib/store";
+import type { Circle, Member } from "@/lib/types";
 
 export function ThankYou({ circleId }: { circleId: string }) {
   const state = useDemo();
@@ -30,6 +32,11 @@ export function ThankYou({ circleId }: { circleId: string }) {
     );
   }
 
+  return <Finale circle={circle} me={me} showCircleLink />;
+}
+
+/** The thank-you block: on its own page, and at the top of a finished circle's page. */
+export function Finale({ circle, me, showCircleLink = false }: { circle: Circle; me: Member; showCircleLink?: boolean }) {
   const first = me.name?.split(" ")[0];
   const pot = potValue(circle.contribution, circle.months);
   const deposit = depositFor(circle.contribution);
@@ -43,7 +50,12 @@ export function ThankYou({ circleId }: { circleId: string }) {
       <Ring seats={seats} size={220} className="finale-ring" label={`All ${circle.months} people got paid`} />
 
       <div className="finale-copy">
-        <h1 id="finale-heading">Thank you{first ? `, ${first}` : ""}.</h1>
+        {createElement(
+          // Its own page: the page title. On the circle page, which has its own title: a section heading.
+          showCircleLink ? "h1" : "h2",
+          { id: "finale-heading", className: "finale-title" },
+          `Thank you${first ? `, ${first}` : ""}.`,
+        )}
         <p className="lead text-muted">
           You and {circle.months - 1} others finished your circle. Everyone got paid.
         </p>
@@ -73,7 +85,7 @@ export function ThankYou({ circleId }: { circleId: string }) {
 
       <div className="finale-actions">
         <Link href="/join" className="btn btn-primary">Start a new circle</Link>
-        <Link href={`/circles/${circle.id}`} className="btn btn-secondary">See the circle</Link>
+        {showCircleLink ? <Link href={`/circles/${circle.id}`} className="btn btn-secondary">See the circle</Link> : null}
       </div>
       <p className="text-sm text-muted">{circleTitle(circle)}. Your nickname: {circle.aliases[YOU_ID]}</p>
     </section>
