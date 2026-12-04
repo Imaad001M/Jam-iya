@@ -21,7 +21,7 @@ import {
 } from "@/lib/rules";
 import { joinNewCircle, useDemo, useHydrated } from "@/lib/store";
 
-const STEPS = ["Amount", "Months", "Confirm"];
+const STEPS = ["Amount", "Duration", "Confirm"];
 
 export function JoinFlow() {
   const state = useDemo();
