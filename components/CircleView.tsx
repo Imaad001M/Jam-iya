@@ -329,6 +329,7 @@ function YourPosition({
   const nudge = nudgeMessage(me, circle, activeAdvance);
   // Template text at once; an AI version replaces it if one arrives in time.
   const { pending, result: text } = useExplain(me, circle, activeAdvance);
+  // Where the text came from (AI or template) is for the presenter, not the member: kept on a data attribute only.
   const source = pending ? "Checking for an AI-written version" : text.note;
   const won = circle.winners.indexOf(YOU_ID);
 
@@ -366,7 +367,7 @@ function YourPosition({
         <div className="flex flex-col gap-4">
           <p className="lead" aria-live="polite">{text.explanation}</p>
           <p className="text-sm text-muted">0 to 29 is low, 30 to 59 is medium, 60 and up is high. Only the bank sees this.</p>
-          <details className="workings">
+          <details className="workings" data-text-source={source}>
             <summary>How we worked it out</summary>
             <table className="data-table">
               <tbody>
@@ -389,7 +390,6 @@ function YourPosition({
                 </tr>
               </tfoot>
             </table>
-            <p className="mt-2 text-sm text-muted">{source}.</p>
           </details>
         </div>
       </div>

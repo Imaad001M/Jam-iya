@@ -27,7 +27,7 @@ The circle page explains your risk score and writes a payday nudge. Pre-written 
 echo 'ANTHROPIC_API_KEY=your-key-here' > .env.local
 ```
 
-The AI text is only shown if it arrives within 4 seconds and every number in it matches the facts it was given. Otherwise the template stays, and the page says why.
+The AI text is only shown if it arrives within 4 seconds and every number in it matches the facts it was given. Otherwise the template stays. Members never see which one was used; to check, inspect the `data-text-source` attribute on the "How we worked it out" box.
 
 ## The 2-minute demo
 
