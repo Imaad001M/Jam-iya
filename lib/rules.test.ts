@@ -143,3 +143,12 @@ test("Salim (OMR 400 salary) is blocked only by the 40% limit, at OMR 200 a mont
     "Over your limit of OMR 160 a month (40% of your salary)",
   ]);
 });
+
+test("Khalid (no score, paid on the 29th) starts at risk 50 at OMR 100 a month", async () => {
+  const { DEMO_PROFILES } = await import("./seed.ts");
+  const khalid = member(DEMO_PROFILES.find((p) => p.key === "khalid")!.profile);
+  assert.equal(checkEligibility(khalid, 100).allowed, true);
+  const risk = riskScore(khalid, 100, false);
+  assert.equal(risk.score, 50);
+  assert.equal(risk.band, "amber");
+});

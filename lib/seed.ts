@@ -54,6 +54,14 @@ export const DEMO_PROFILES: { key: string; label: string; profile: Profile; show
     shows: "Lower salary, limit OMR 160 a month",
     profile: { name: "Salim Al Balushi", monthlyIncome: 400, paydayDay: 27, creditScore: 650, walletBalance: 350 },
   },
+  {
+    // The riskiest start possible: no score (+20), paid after the 28th (+10), and at OMR 100 a month,
+    // over 15% of salary (+20). Risk 50, medium; one short month takes him to 55.
+    key: "khalid",
+    label: "Khalid",
+    shows: "No credit score, paid on the 29th",
+    profile: { name: "Khalid Al Siyabi", monthlyIncome: 600, paydayDay: 29, creditScore: null, walletBalance: 300 },
+  },
 ];
 
 /** What the simulated credit bureau can return, for a custom sign-up. */
