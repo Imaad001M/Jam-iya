@@ -39,7 +39,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           >
             <Link href="/" className="wordmark flex items-center gap-2" aria-label="Jam'iya home">
               <Ring />
-              <span>Jam&rsquo;iya</span>
+              <span className="hide-sm">Jam&rsquo;iya</span>
             </Link>
             <Suspense fallback={<NavList />}>
               <NavLinks />

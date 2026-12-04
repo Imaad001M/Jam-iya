@@ -1,17 +1,17 @@
-// The optional AI layer for the member view, kept pure so it can be tested.
+// The optional AI layer for the circle view, kept pure so it can be tested.
 // The route (app/api/explain/route.ts) sends these facts to the model and
 // accepts its reply only if it passes `checkReply`; otherwise the templates in
 // lib/nudge.ts are used. The template is always the source of truth.
 
-import { formatOMR, ordinalDay } from "./format.ts";
+import { circleTitle, formatOMR, ordinalDay } from "./format.ts";
 import { nudgeMessage, riskExplanation } from "./nudge.ts";
-import { riskInCircle } from "./rules.ts";
+import { DRAW_DAY, depositFor, riskInCircle } from "./rules.ts";
 import type { BridgeAdvance, Circle, Member } from "./types.ts";
 
 export const AI_TIMEOUT_MS = 4000;
 export const NUDGE_MAX_WORDS = 60;
 
-export type ExplainInput = { member: Member; circle: Circle; offer: BridgeAdvance | null };
+export type ExplainInput = { member: Member; circle: Circle; advance: BridgeAdvance | null };
 
 export type ExplainResult = {
   explanation: string;
@@ -21,37 +21,35 @@ export type ExplainResult = {
 };
 
 /** The templates: instant, deterministic, always available. */
-export function templateResult({ member, circle, offer }: ExplainInput, note: string): ExplainResult {
+export function templateResult({ member, circle, advance }: ExplainInput, note: string): ExplainResult {
   const risk = riskInCircle(member, circle);
   return {
     explanation: riskExplanation(member, risk),
-    nudge: nudgeMessage(member, circle, offer).text,
+    nudge: nudgeMessage(member, circle, advance).text,
     source: "template",
     note,
   };
 }
 
 /** Every fact the model may use, one per line. Nothing else goes in the prompt. */
-export function factSheet({ member, circle, offer }: ExplainInput): string {
+export function factSheet({ member, circle, advance }: ExplainInput): string {
   const risk = riskInCircle(member, circle);
-  const nudge = nudgeMessage(member, circle, offer);
-  const first = member.name.split(" ")[0];
+  const nudge = nudgeMessage(member, circle, advance);
+  const first = (member.name ?? "there").split(" ")[0];
   const lines = [
     `Member first name: ${first}`,
     `Risk score: ${risk.score} out of 100, band ${risk.band} (0 to 29 green, 30 to 59 amber, 60 to 100 red)`,
     ...risk.factors.map((f) => `Risk factor, ${f.label}: ${f.detail} (+${f.points} points)`),
-    `Circle: ${circle.name}, contribution ${formatOMR(circle.contribution)} a month, due on the ${ordinalDay(circle.dueDay)}`,
+    `Circle: ${circleTitle(circle)}, collected and drawn on the ${ordinalDay(DRAW_DAY)} of each month`,
+    `Each month a randomizer picks one member who has not won yet to receive the pot`,
+    `Deposit held by the bank: ${formatOMR(depositFor(circle.contribution))}, refunded when the circle ends`,
     `Salary lands on the ${ordinalDay(member.paydayDay)} of each month`,
     `The nudge is ${nudge.when.charAt(0).toLowerCase()}${nudge.when.slice(1)}`,
+    advance
+      ? `Bridge cover: ${advance.status}, ${formatOMR(advance.amount)} with a ${formatOMR(advance.fee)} fee, repaid automatically on payday, the ${ordinalDay(advance.repayOn)}`
+      : "Bridge cover: none",
+    `Reference nudge (same facts, plain wording): ${nudge.text}`,
   ];
-  if (offer) {
-    lines.push(
-      `Bridge advance: ${offer.status}, ${formatOMR(offer.amount)} with a ${formatOMR(offer.fee)} fee, repaid automatically on payday, the ${ordinalDay(offer.repayOn)}`,
-    );
-  } else {
-    lines.push("Bridge advance: none this month");
-  }
-  lines.push(`Reference nudge (same facts, plain wording): ${nudge.text}`);
   return lines.join("\n");
 }
 
@@ -60,8 +58,8 @@ export const SYSTEM_PROMPT = `You write short texts for a bank's savings-circle 
 Use only the facts you are given. Never add a number, amount, date, percentage or name that is not in the facts, and never round or convert amounts: copy them exactly as written (for example "OMR 50.000").
 
 Write two things:
-1. explanation: exactly two sentences, in plain English, explaining the member's risk score to a bank employee. Name the score and band, then the factors that add the most points.
-2. nudge: a short, friendly message to the member, addressed by first name, at most 40 words. It must match the situation in the facts (an open bridge advance offer, an accepted one, or a plain reminder). No emoji, no exclamation marks, no pressure.`;
+1. explanation: exactly two sentences, in plain English, explaining the member's risk score to the member. Name the score and band, then the factors that add the most points.
+2. nudge: a short, friendly message to the member, addressed by first name, at most 40 words. It must match the situation in the facts (bridge cover to repay, or a plain reminder before draw day). No emoji, no exclamation marks, no pressure.`;
 
 /** Numbers in a text, normalised: "OMR 1,100.000" -> "1100.000", "28th" -> "28". */
 function numbers(text: string): string[] {
@@ -96,23 +94,21 @@ export function checkReply(reply: unknown, facts: string): string | null {
 /** Light shape check on the request body; the route answers 400 otherwise. */
 export function parseInput(body: unknown): ExplainInput | null {
   if (!body || typeof body !== "object") return null;
-  const { member, circle, offer } = body as Record<string, unknown>;
+  const { member, circle, advance } = body as Record<string, unknown>;
   const m = member as Member | undefined;
   const c = circle as Circle | undefined;
   if (
     !m ||
-    typeof m.name !== "string" ||
     typeof m.monthlyIncome !== "number" ||
     typeof m.paydayDay !== "number" ||
     !m.history ||
     !c ||
-    typeof c.name !== "string" ||
     typeof c.contribution !== "number" ||
-    !Array.isArray(c.payoutOrder) ||
-    !Array.isArray(c.memberIds)
+    typeof c.months !== "number" ||
+    !Array.isArray(c.winners)
   ) {
     return null;
   }
-  const o = offer && typeof offer === "object" ? (offer as BridgeAdvance) : null;
-  return { member: m, circle: c, offer: o };
+  const a = advance && typeof advance === "object" ? (advance as BridgeAdvance) : null;
+  return { member: m, circle: c, advance: a };
 }

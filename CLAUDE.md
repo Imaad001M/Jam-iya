@@ -8,14 +8,20 @@ Read this file fully before every task. Build ONE step at a time from "Build ord
 
 A jam'iya is a rotating savings circle common across Oman and the Gulf: a group contributes a fixed amount each month and members take the whole pot in turn. Today it runs on WhatsApp, cash and trust. Defaults, no records, and no credit history for participants.
 
-Jam'iya makes the bank the trusted holder of the pot:
-- The bank holds the pot in escrow, collects contributions automatically and pays out on schedule. No organiser needed.
-- Entry check: credit score + verified salary before a member can join.
-- Affordability cap: a member cannot join a pot worth more than 40% of their monthly income.
-- AI risk score per member, used to suggest a safer payout order (riskier members later).
+Jam'iya makes the bank the trusted holder of the pot, and it is open to anyone (no pre-made circles):
+- Sign up (simulated, no real login). We tell the person up front that we check their credit score and verified monthly salary.
+- Pick an amount: OMR 10, 20, 30, 50, 100 or 200 a month. Pick a period: 3, 6, 9 or 12 months (one member per month, so the period is also the circle size).
+- A summary page before accepting: pot, deposit, first draw date, how matching, the draw, anonymity and the bridge fund work, every check that passed, and a consent box.
+- Matching: once the app finds enough people who chose the same amount and period, the circle starts. Matched people are simulated and always pass the entry check.
+- Anonymous: members see each other only by an alias (Omani landscape words), never a name.
+- Deposit: 1.5 months of contribution, taken when the circle starts, held as a guarantee and as the bridge fund, refunded when the circle ends.
+- Countdown to the draw. On draw day (the 28th) the bank collects from everyone, then a seeded randomizer picks one member who has not won yet. They receive the pot; everyone else is notified. Each draw has a code (its seed) so it can be re-run.
+- Entry check: credit score + verified salary, and the 40% affordability cap.
+- AI risk score per member, shown with its factors (no longer used for payout order: the draw is random).
 - Smart nudges timed to each member's payday.
-- Bridge advance: a short advance covering a member who is short that month, so the circle never breaks. This is bank revenue.
-- Bank wins: deposits, advance fees, and behavioural data that builds a path to credit for thin-file customers (people with little or no credit history).
+- Bridge cover: if a member is short on draw day, the bridge fund covers the gap so the circle never breaks, repaid on their payday with a 2% fee. This is bank revenue. Being short counts as one late payment.
+- Bank wins: deposits, bridge fees, and behavioural data that builds a path to credit for thin-file customers (people with little or no credit history).
+- Accent: hints of maroon (`--color-maroon`) for you, your seat, the countdown and the deposit. Red #FF5151 stays for risk and blocks only.
 
 Pilot ask for the pitch: a small trial with one employer's staff (shared payday, verifiable salaries).
 
@@ -39,103 +45,55 @@ Pilot ask for the pitch: a small trial with one employer's staff (shared payday,
 
 ## Data model (`lib/types.ts`)
 
-```ts
-type Member = {
-  id: string
-  name: string
-  employer: string
-  monthlyIncome: number        // OMR, verified salary (simulated)
-  paydayDay: number            // day of month salary lands, 1-31
-  creditScore: number | null   // 300-900 simulated; null = thin-file (no history)
-  walletBalance: number
-  history: { onTime: number; late: number; missed: number } // past contributions
-}
+The source of truth is `lib/types.ts`. In short:
+- `Member`: id, `isYou`, name (only for you; matched members have `name: null`), monthlyIncome, paydayDay, creditScore (null = thin-file), walletBalance, history {onTime, late, missed}.
+- `Circle`: id, contribution, months, memberIds (in match order), aliases (memberId -> alias), status `forming | active | complete`, startMonth (first draw), winners (index = draw number).
+- `Contribution` (`paid | bridged`), `BridgeAdvance` (`active | repaid`, repayOn + repayMonth), `Deposit` (`held | refunded`), `Notification` (to you), `DemoEvent` (bank log).
+- `DemoState`: clock {month, day} on a 30-day calendar, the arrays above, and `demo.shortNextDraw` (presenter switch).
 
-type Circle = {
-  id: string
-  name: string
-  contribution: number         // OMR per member per month
-  memberIds: string[]
-  payoutOrder: string[]        // member ids, index = month received
-  dueDay: number               // contribution due day each month
-  startMonth: number           // simulated month index
-  currentMonth: number         // simulated clock, advanced by Fast-forward
-}
+Pot value = `contribution x months`.
 
-type Contribution = {
-  circleId: string
-  memberId: string
-  month: number
-  status: 'paid' | 'late' | 'missed' | 'bridged' | 'pending'
-}
-
-type BridgeAdvance = {
-  memberId: string
-  circleId: string
-  month: number
-  amount: number
-  fee: number
-  repayOn: number              // member's payday
-  status: 'offered' | 'accepted' | 'repaid' | 'declined'
-}
-```
-
-Pot value = `contribution x number of members`.
-
-## Business rules (`lib/rules.ts`, keep these as named constants at the top)
+## Business rules (`lib/rules.ts`, named constants at the top)
 
 ```ts
-AFFORDABILITY_CAP = 0.40     // pot value must be <= 40% of member's monthly income
+AMOUNT_OPTIONS = [10, 20, 30, 50, 100, 200]
+PERIOD_OPTIONS = [3, 6, 9, 12]
+AFFORDABILITY_CAP = 0.40     // pot value must be <= 40% of monthly income
 MIN_CREDIT_SCORE = 500       // below this: cannot join
-BRIDGE_FEE_RATE = 0.02       // 2% flat fee on the advance
+DEPOSIT_MONTHS = 1.5         // deposit = 1.5 x contribution
+BRIDGE_FEE_RATE = 0.02       // 2% flat fee on bridge cover
+DRAW_DAY = 28                // collection and draw day
 ```
 
-**Entry check** (`checkEligibility(member, circle)`) returns `{ allowed, reasons[] }`:
-1. If `creditScore` is a number and `< MIN_CREDIT_SCORE`: blocked, reason "Credit score below minimum".
-2. If `creditScore` is `null` (thin-file): do NOT block. Assess on salary and payment history instead, and show the reason "Thin-file: assessed on verified salary".
-3. If `potValue > AFFORDABILITY_CAP x monthlyIncome`: blocked, reason shows the exact numbers.
-Example: a pot of OMR 600 requires monthly income of at least OMR 1,500.
+**Entry check** (`checkEligibility(person, contribution, months)`) returns `{ allowed, reasons[] }`: credit below 500 blocked; thin-file not blocked ("Thin-file: assessed on verified salary"); pot above 40% of income blocked with the exact numbers; wallet must cover the deposit.
 
-**Risk score** (`riskScore(member, circle, position)`) returns 0 to 100 (higher = riskier) plus a list of contributing factors. Keep it transparent and rule-based:
-- Credit: score >= 700 adds 0, 500-699 adds 15, below 500 adds 30, thin-file adds 20
-- Affordability: contribution / income above 10% adds 10, above 15% adds 20
-- History: each late adds 5, each missed adds 15 (cap 40)
-- Timing: payday falls after the due date adds 10 (cash-flow gap)
-- Payout position: if the member receives early (first third of order) AND other factors are above 30, add 10 (incentive to stop paying after receiving)
-Clamp to 0-100. Bands: 0-29 green, 30-59 amber, 60-100 red.
+**Risk score** (`riskScore(member, contribution, received)`), 0 to 100 with factors: credit (>=700 +0, 500-699 +15, <500 +30, thin-file +20); contribution/income above 10% +10, above 15% +20; each late +5, each missed +15 (cap 40); payday after draw day +10; already received the pot while other factors are above 30 +10. Bands 0-29 green, 30-59 amber, 60-100 red.
 
-**Suggested payout order** (`suggestOrder(circle, members)`): sort by risk ascending, so safer members receive first and riskier members receive later. Show the old order vs suggested order and why each move happened.
+**Matching** (`lib/matching.ts`): `joinCircle` creates a forming circle with you; `addApplicant` adds one generated, eligible applicant with a unique alias; the circle starts when full (deposits taken, first draw scheduled, notification).
 
-**Bridge offer** (`maybeOfferBridge(member, circle, month)`): if a contribution is due, the member's wallet is short and their payday is after the due date, create an offer for the shortfall with fee = amount x BRIDGE_FEE_RATE, repayable on their payday. Accepting it marks the contribution as `bridged` (the pot stays whole) and adds repayment to the member's behaviour record.
+**Fast-forward** (`advanceToNextDraw` in `lib/simulate.ts`): fills any forming circle, then walks day by day to the next draw day: salaries on paydays, bridge repayments, then collect (or bridge cover), the seeded draw, notifications, and refunds when a circle completes. Deterministic.
 
-**Fast-forward** (`advanceMonth(state)`): moves the simulated clock one month, credits salaries on paydays, collects contributions, applies late/missed behaviour from the scripted scenario, pays out the pot to this month's recipient, recalculates risk, and generates offers and nudges.
+## Demo script (must work in under 2 minutes)
 
-## Seed data and demo scenario (`lib/seed.ts`)
-
-Seed about 12 synthetic members across 2 employers with Omani and expat names, varied incomes (OMR 450 to 2,500), paydays (25th to 1st), credit scores and a few thin-file members. Seed 2 circles:
-- **Circle A "Muscat Office Circle"**: 6 members, OMR 50/month, pot OMR 300. This is the main demo circle.
-- **Circle B**: 8 members, OMR 100/month, pot OMR 800, used to show cap blocking.
-
-The scripted live demo (must work in under 2 minutes with a few clicks):
-1. Open the bank dashboard: deposits held, active circles, circles at risk.
-2. Try to add a low-income member to Circle B: **blocked by the 40% cap**, with reason shown.
-3. Open Circle A: timeline shows all 6 members green.
-4. Click **Fast-forward month** three times. In month 2 one member (scripted, e.g. "Faisal") pays late.
-5. His risk score flips amber to red, with factors shown in plain language.
-6. The app suggests a new payout order and offers him a **bridge advance**. Accept it. The pot stays whole.
-7. Bank dashboard updates: advance revenue, circles at risk back to normal.
+1. Landing, Sign up as Faisal (score 560, payday 30th).
+2. Join: OMR 50, period step shows 9 and 12 months blocked by the 40% cap; pick 6 months.
+3. Summary, consent, Accept. The waiting room fills with aliases; the circle starts.
+4. Fast-forward to draw: the reveal lands on a winner; Inbox gets a message.
+5. Tick "Short at next draw", Fast-forward: bridge cover, the pot stays whole, risk 25 green to 30 amber.
+6. Bank view: deposits held, a circle at risk with its reason, bridge revenue. Fast-forward again: repaid, at risk back to 0.
 
 ## Screens
 
-1. **Create / join circle**: amount, members, duration; live eligibility check per member with reasons
-2. **Circle timeline**: who is paid when, who has paid, payout order, status chips
-3. **Member view**: that member's risk score with factor breakdown, next payday, nudge message, bridge offer card
-4. **Bank dashboard**: total deposits held in escrow, circles at risk, bridge advance revenue, thin-file customers onboarded to a credit-building path
-5. **Demo controls**: Fast-forward month, Reset demo (can be a small floating panel on every screen)
+1. **Home** (`/`): landing when signed out; your circles when signed in
+2. **Sign up** (`/signup`): the credit and salary disclosure, ready-made people, or your own figures
+3. **Join** (`/join`): amount, period (with the eligibility reason per option), summary with consent
+4. **Circle** (`/circles/[id]`): waiting room, countdown, ring, draw reveal, members (aliases), draws with codes, your position (deposit, risk, nudge, bridge cover)
+5. **Inbox** (`/notifications`), **Bank view** (`/bank`)
+6. **Demo controls** (floating): Fast-forward to draw, Short at next draw, Reset demo
 
 ## LLM usage (optional layer, template fallback required)
 
-Server route `/api/explain` takes a member and their risk factors and returns:
+Server route `/api/explain` takes `{ member, circle, advance }` and returns:
 - a 2-sentence plain-language explanation of the risk score
 - a short, friendly nudge message timed to their payday (English; keep it short)
 
@@ -153,5 +111,7 @@ Prompt the model to use ONLY the facts provided and never invent numbers. If the
 8. Screen 4: bank dashboard with live numbers.
 9. LLM explain route with fallback, then wire into member view.
 10. Polish: spacing, mobile layout, empty states, consistent number formatting, a quick end-to-end run of the demo script. Fix anything that breaks the 2-minute demo.
+
+Steps 1 to 10 are done, and the app has since been generalized (open sign-up, amount and period, matching, random draw, deposit, maroon accent).
 
 After each step: tell me what changed, how to run it, and what to check in the browser. Then commit.

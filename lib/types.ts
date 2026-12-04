@@ -1,105 +1,122 @@
 // Data model for the Jam'iya demo. Everything here is simulated.
+//
+// The flow: a person signs up (simulated), picks a monthly amount and a period,
+// accepts a summary, and waits while the app matches them with people who chose
+// the same amount and period. Once the circle is full it starts: everyone puts
+// down a deposit, and each month on draw day the bank collects and a randomizer
+// picks one member who has not won yet to receive the pot.
 
+export type History = { onTime: number; late: number; missed: number };
+
+/** Anyone in a circle: the signed-up user, or a matched (synthetic) applicant. */
 export type Member = {
   id: string;
-  name: string;
-  employer: string;
+  isYou: boolean;
+  name: string | null; // only the signed-up user; matched members stay anonymous
   monthlyIncome: number; // OMR, verified salary (simulated)
-  paydayDay: number; // day of month salary lands, 1-31
+  paydayDay: number; // day of month salary lands, 1-30
   creditScore: number | null; // 300-900 simulated; null = thin-file (no history)
   walletBalance: number;
-  history: { onTime: number; late: number; missed: number }; // past contributions
+  history: History;
 };
+
+/** What a person enters at sign-up. The credit score comes from the simulated bureau. */
+export type Profile = {
+  name: string;
+  monthlyIncome: number;
+  paydayDay: number;
+  creditScore: number | null;
+  walletBalance: number;
+};
+
+export type CircleStatus = "forming" | "active" | "complete";
 
 export type Circle = {
   id: string;
-  name: string;
   contribution: number; // OMR per member per month
-  memberIds: string[];
-  payoutOrder: string[]; // member ids, index = month received (counted from startMonth)
-  dueDay: number; // contribution due day each month
-  startMonth: number; // simulated month index
-  currentMonth: number; // simulated clock, advanced by Fast-forward
+  months: number; // the period; also the number of members (one payout each)
+  memberIds: string[]; // in the order they were matched
+  aliases: Record<string, string>; // memberId -> alias shown to other members
+  status: CircleStatus;
+  createdMonth: number;
+  startMonth: number | null; // month of the first draw, set when the circle fills
+  winners: string[]; // index = draw number; who received the pot
 };
-
-export type ContributionStatus = "paid" | "late" | "missed" | "bridged" | "pending";
 
 export type Contribution = {
   circleId: string;
   memberId: string;
-  month: number;
-  status: ContributionStatus;
+  month: number; // simulated month index
+  status: "paid" | "bridged";
 };
 
+/** Cover from the bridge fund when a member is short on draw day. Repaid on payday. */
 export type BridgeAdvance = {
   memberId: string;
   circleId: string;
   month: number;
   amount: number;
   fee: number;
-  repayOn: number; // member's payday
-  status: "offered" | "accepted" | "repaid" | "declined";
+  repayOn: number; // the member's payday
+  repayMonth: number; // the month that payday falls in
+  status: "active" | "repaid";
 };
 
-// --- Results returned by the rules in lib/rules.ts ---
-
-export type EligibilityReason = {
-  kind: "block" | "pass" | "note";
-  text: string;
-};
-
-export type Eligibility = {
-  allowed: boolean;
-  reasons: EligibilityReason[];
-};
-
-export type RiskBand = "green" | "amber" | "red";
-
-export type RiskFactor = {
-  key: "credit" | "affordability" | "history" | "timing" | "position";
-  label: string;
-  points: number;
-  detail: string; // plain-language reason, e.g. "Credit score 560 is between 500 and 699"
-};
-
-export type Risk = {
-  score: number; // 0-100, higher = riskier
-  band: RiskBand;
-  factors: RiskFactor[];
-};
-
-export type OrderMove = {
+/** The 1.5-month deposit: security against walking away, and the bridge fund. */
+export type Deposit = {
+  circleId: string;
   memberId: string;
-  from: number; // index in the old payout order
-  to: number; // index in the suggested order
-  reason: string;
+  amount: number;
+  status: "held" | "refunded";
 };
 
-export type SuggestedOrder = {
-  order: string[];
-  moves: OrderMove[];
-  locked: number; // how many slots have already been paid out and cannot move
+/** A message to the signed-up user (draw results, cover, refunds). */
+export type Notification = {
+  id: number;
+  month: number;
+  day: number;
+  circleId: string;
+  tone: "good" | "info" | "warn";
+  title: string;
+  text: string;
+  read: boolean;
 };
 
-// --- Scripted demo scenario, played by Fast-forward (step 6) ---
-
-export type ScenarioEvent =
-  | { month: number; circleId: string; memberId: string; kind: "late" }
-  | { month: number; circleId: string; memberId: string; kind: "short"; walletBalance: number };
-
-/** One line in the "what happened" log, written by Fast-forward. */
+/** One line in the bank's activity log. */
 export type DemoEvent = {
-  month: number; // the month it happened in
-  circleId?: string; // the circle it concerns, if any
+  month: number;
+  day: number;
+  circleId?: string;
   tone: "good" | "info" | "warn";
   text: string;
 };
 
+export type Clock = { month: number; day: number }; // simulated; months are 30 days
+
 export type DemoState = {
+  clock: Clock;
   members: Member[];
   circles: Circle[];
   contributions: Contribution[];
   advances: BridgeAdvance[];
-  scenario: ScenarioEvent[];
+  deposits: Deposit[];
+  notifications: Notification[];
   events: DemoEvent[]; // newest last
+  demo: { shortNextDraw: boolean }; // presenter switch: you hit an unexpected expense before the next draw
 };
+
+// --- Results returned by the rules in lib/rules.ts ---
+
+export type EligibilityReason = { kind: "block" | "pass" | "note"; text: string };
+export type Eligibility = { allowed: boolean; reasons: EligibilityReason[] };
+
+export type RiskBand = "green" | "amber" | "red";
+
+export type RiskFactor = {
+  key: "credit" | "affordability" | "history" | "timing" | "received";
+  label: string;
+  points: number;
+  detail: string; // plain-language reason
+};
+
+export type Risk = { score: number; band: RiskBand; factors: RiskFactor[] };

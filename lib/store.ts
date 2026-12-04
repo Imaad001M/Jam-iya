@@ -8,14 +8,14 @@
 // takes over right after hydration.
 
 import { useSyncExternalStore } from "react";
+import { addApplicant, joinCircle, signUp } from "./matching.ts";
 import { createSeed } from "./seed.ts";
-import { acceptOffer, applySuggestedOrder, declineOffer } from "./actions.ts";
-import { advanceMonth } from "./simulate.ts";
-import type { DemoState } from "./types.ts";
+import { advanceToNextDraw } from "./simulate.ts";
+import type { DemoState, Profile } from "./types.ts";
 
 export const STORAGE_KEY = "jamiya-demo";
 // Bump when the shape of DemoState or the seed changes, so old saves are ignored.
-export const STORAGE_VERSION = 3;
+export const STORAGE_VERSION = 4;
 
 type Saved = { version: number; state: DemoState };
 
@@ -32,12 +32,10 @@ export function parseSaved(raw: string | null): DemoState | null {
     if (saved.version !== STORAGE_VERSION || !saved.state) return null;
     const s = saved.state;
     const ok =
-      Array.isArray(s.members) &&
-      Array.isArray(s.circles) &&
-      Array.isArray(s.contributions) &&
-      Array.isArray(s.advances) &&
-      Array.isArray(s.scenario) &&
-      Array.isArray(s.events);
+      !!s.clock &&
+      typeof s.clock.month === "number" &&
+      !!s.demo &&
+      [s.members, s.circles, s.contributions, s.advances, s.deposits, s.notifications, s.events].every(Array.isArray);
     return ok ? s : null;
   } catch {
     return null;
@@ -73,29 +71,52 @@ export function getDemoState(): DemoState {
 
 /** Replace the state with the result of `update`. `update` must not mutate its input. */
 export function updateDemo(update: (current: DemoState) => DemoState) {
-  state = update(getDemoState());
+  const next = update(getDemoState());
+  if (next === state) return;
+  state = next;
   save(state);
   emit();
 }
 
-/** Settle this month and move the clock on (the Fast-forward button). */
+// --- Actions --------------------------------------------------------------------
+
+export function signUpUser(profile: Profile) {
+  updateDemo((s) => signUp(s, profile));
+}
+
+/** Accept a summary. Returns the new circle's id, or null if the user may not join. */
+export function joinNewCircle(contribution: number, months: number): string | null {
+  let id: string | null = null;
+  updateDemo((s) => {
+    const result = joinCircle(s, contribution, months);
+    id = result.circleId;
+    return result.state;
+  });
+  return id;
+}
+
+/** One more matched person joins (the waiting room calls this on a timer). */
+export function matchOne(circleId: string) {
+  updateDemo((s) => addApplicant(s, circleId));
+}
+
+/** Run the calendar to the next draw day (the Fast-forward button). */
 export function fastForward() {
-  updateDemo(advanceMonth);
+  updateDemo(advanceToNextDraw);
 }
 
-export function acceptBridgeOffer(memberId: string, circleId: string, month: number) {
-  updateDemo((s) => acceptOffer(s, memberId, circleId, month));
+/** Presenter switch: you hit an unexpected expense before the next draw. */
+export function setShortNextDraw(on: boolean) {
+  updateDemo((s) => ({ ...s, demo: { ...s.demo, shortNextDraw: on } }));
 }
 
-export function declineBridgeOffer(memberId: string, circleId: string, month: number) {
-  updateDemo((s) => declineOffer(s, memberId, circleId, month));
+export function markNotificationsRead() {
+  updateDemo((s) =>
+    s.notifications.some((n) => !n.read) ? { ...s, notifications: s.notifications.map((n) => ({ ...n, read: true })) } : s,
+  );
 }
 
-export function applyOrder(circleId: string) {
-  updateDemo((s) => applySuggestedOrder(s, circleId));
-}
-
-/** Put everything back to the seed. */
+/** Put everything back to the empty seed. */
 export function resetDemo() {
   state = createSeed();
   save(state);
@@ -122,4 +143,11 @@ function subscribe(listener: () => void) {
 /** The whole demo state, re-rendering on every change. */
 export function useDemo(): DemoState {
   return useSyncExternalStore(subscribe, getDemoState, () => seedSnapshot);
+}
+
+const noop = () => () => {};
+
+/** False on the server and during hydration, true after: lets screens show a skeleton instead of the empty seed. */
+export function useHydrated(): boolean {
+  return useSyncExternalStore(noop, () => true, () => false);
 }

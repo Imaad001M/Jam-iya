@@ -31,3 +31,13 @@ export function ordinalDay(day: number): string {
   const suffix = ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[day % 10] ?? "th";
   return `${day}${suffix}`;
 }
+
+/** { month: 0, day: 18 } -> "18th of Month 1" */
+export function dateLabel(date: { month: number; day: number }): string {
+  return `${ordinalDay(date.day)} of ${monthLabel(date.month)}`;
+}
+
+/** A circle has no name of its own: it is its amount and period. */
+export function circleTitle(circle: { contribution: number; months: number }): string {
+  return `${formatOMR(circle.contribution)} a month for ${circle.months} months`;
+}

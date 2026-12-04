@@ -5,9 +5,9 @@ export default function NotFound() {
   return (
     <section className="flex flex-col items-start gap-6">
       <h1>Page not found</h1>
-      <EmptyState title="Nothing at this address" body="The demo has three screens: the bank dashboard, the circles and the join check." />
+      <EmptyState title="Nothing at this address" body="Start from your circles, or join a new one." />
       <Link href="/" className="btn btn-secondary">
-        Bank dashboard
+        My circles
       </Link>
     </section>
   );

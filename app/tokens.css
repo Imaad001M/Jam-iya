@@ -30,6 +30,9 @@
   --color-alert: oklch(67.7% 0.211 24.7); /* #FF5151: risk and blocks only, never chrome */
   --color-alert-ink: oklch(24% 0.035 258); /* text on the alert fill, 5.1:1 */
   --color-watch: oklch(50% 0.11 65); /* amber band text */
+  --color-maroon: oklch(36% 0.11 15); /* about #6E1F2A: you, your seat, the winner, the countdown. A hint, never a large fill */
+  --color-maroon-ink: oklch(95% 0.027 234); /* paper text on a maroon fill, 10:1 */
+  --color-maroon-wash: oklch(91% 0.03 15); /* a faint maroon well for your own row */
   --color-safe: var(--color-success); /* green band text */
   --font-display: var(--font-source-serif), Georgia, ui-serif, serif;
   --font-body: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;

@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Body must be JSON" }, { status: 400 });
   }
   const input = parseInput(body);
-  if (!input) return Response.json({ error: "Expected { member, circle, offer }" }, { status: 400 });
+  if (!input) return Response.json({ error: "Expected { member, circle, advance }" }, { status: 400 });
 
   if (!process.env.ANTHROPIC_API_KEY) {
     return Response.json(templateResult(input, "Template text: no API key is set"));

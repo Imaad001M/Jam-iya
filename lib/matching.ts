@@ -1,0 +1,190 @@
+// Joining and matching. A new circle starts with the signed-up user and is
+// filled with people who chose the same amount and period. Those people are
+// simulated applicants: generated from a seed, so the demo is repeatable, and
+// always ones who would pass the entry check. Every member gets an alias, so
+// members never see each other's names.
+
+import { formatOMR, monthLabel, ordinalDay, roundOMR } from "./format.ts";
+import { DRAW_DAY, checkEligibility, depositFor, minIncomeForPot, potValue } from "./rules.ts";
+import { pick, rng } from "./random.ts";
+import type { Circle, DemoState, Member, Profile } from "./types.ts";
+
+export const YOU_ID = "you";
+
+/** Neutral aliases drawn from Oman's landscape. Unique within a circle. */
+export const ALIASES = [
+  "Falcon", "Oryx", "Dhow", "Frankincense", "Date Palm", "Wadi", "Sidr", "Pearl",
+  "Gazelle", "Turtle", "Dune", "Jasmine", "Khareef", "Lantern", "Myrrh", "Coral",
+  "Mangrove", "Tahr", "Harbour", "Lagoon", "Saffron", "Comet", "Shell", "Cardamom",
+];
+
+const PAYDAYS = [25, 26, 27, 28, 30, 1];
+
+export function you(state: DemoState): Member | null {
+  return state.members.find((m) => m.isYou) ?? null;
+}
+
+/** Sign up (simulated): create or replace the user's profile. */
+export function signUp(state: DemoState, profile: Profile): DemoState {
+  const existing = you(state);
+  const member: Member = {
+    id: YOU_ID,
+    isYou: true,
+    name: profile.name.trim(),
+    monthlyIncome: profile.monthlyIncome,
+    paydayDay: profile.paydayDay,
+    creditScore: profile.creditScore,
+    walletBalance: profile.walletBalance,
+    history: existing?.history ?? { onTime: 0, late: 0, missed: 0 },
+  };
+  const members = existing ? state.members.map((m) => (m.isYou ? member : m)) : [...state.members, member];
+  return { ...state, members };
+}
+
+function nextCircleId(state: DemoState): string {
+  const taken = new Set(state.circles.map((c) => c.id));
+  let n = state.circles.length + 1;
+  while (taken.has(`circle-${n}`)) n++;
+  return `circle-${n}`;
+}
+
+function aliasFor(circle: Circle, index: number): string {
+  const used = new Set(Object.values(circle.aliases));
+  const next = rng(`${circle.id}:alias:${index}`);
+  const free = ALIASES.filter((a) => !used.has(a));
+  return pick(free, next);
+}
+
+/**
+ * Accept a summary: the user joins a new circle of this amount and period.
+ * Returns the state unchanged (and no id) if the user is not signed up or not eligible.
+ */
+export function joinCircle(state: DemoState, contribution: number, months: number): { state: DemoState; circleId: string | null } {
+  const me = you(state);
+  if (!me || !checkEligibility(me, contribution, months).allowed) return { state, circleId: null };
+  const id = nextCircleId(state);
+  const draft: Circle = {
+    id,
+    contribution,
+    months,
+    memberIds: [me.id],
+    aliases: {},
+    status: "forming",
+    createdMonth: state.clock.month,
+    startMonth: null,
+    winners: [],
+  };
+  const circle = { ...draft, aliases: { [me.id]: aliasFor(draft, 0) } };
+  const event = {
+    ...state.clock,
+    circleId: id,
+    tone: "info" as const,
+    text: `New circle: ${formatOMR(contribution)} a month for ${months} months. Matching ${months - 1} more people.`,
+  };
+  return { state: { ...state, circles: [...state.circles, circle], events: [...state.events, event] }, circleId: id };
+}
+
+/** A matched applicant for seat `index`: generated from the seed, eligible by construction. */
+export function makeApplicant(circle: Circle, index: number): Member {
+  const next = rng(`${circle.id}:applicant:${index}`);
+  const pot = potValue(circle.contribution, circle.months);
+  const minIncome = minIncomeForPot(pot);
+  const income = Math.max(Math.ceil((minIncome * (1.05 + next() * 1.4)) / 10) * 10, 350);
+  const thin = next() < 0.2;
+  const late = next() < 0.6 ? 0 : Math.floor(next() * 4);
+  const deposit = depositFor(circle.contribution);
+  return {
+    id: `${circle.id}-m${index}`,
+    isYou: false,
+    name: null,
+    monthlyIncome: income,
+    paydayDay: pick(PAYDAYS, next),
+    creditScore: thin ? null : 520 + Math.floor(next() * 330),
+    walletBalance: roundOMR(deposit + circle.contribution * (1.5 + next() * 3)),
+    history: { onTime: thin ? Math.floor(next() * 3) : 3 + Math.floor(next() * 12), late, missed: 0 },
+  };
+}
+
+/** One more matched person joins a forming circle. Starts the circle once it is full. */
+export function addApplicant(state: DemoState, circleId: string): DemoState {
+  const circle = state.circles.find((c) => c.id === circleId);
+  if (!circle || circle.status !== "forming" || circle.memberIds.length >= circle.months) return state;
+  const index = circle.memberIds.length;
+  const applicant = makeApplicant(circle, index);
+  // Guard: a generated applicant must pass the same entry check as everyone else.
+  if (!checkEligibility(applicant, circle.contribution, circle.months).allowed) return state;
+  const alias = aliasFor(circle, index);
+  const updated: Circle = {
+    ...circle,
+    memberIds: [...circle.memberIds, applicant.id],
+    aliases: { ...circle.aliases, [applicant.id]: alias },
+  };
+  let next: DemoState = {
+    ...state,
+    members: [...state.members, applicant],
+    circles: state.circles.map((c) => (c.id === circleId ? updated : c)),
+  };
+  if (updated.memberIds.length === updated.months) next = startCircle(next, circleId);
+  return next;
+}
+
+/** Match everyone still missing at once (used by Fast-forward). */
+export function fillCircle(state: DemoState, circleId: string): DemoState {
+  let s = state;
+  for (let guard = 0; guard < 24; guard++) {
+    const c = s.circles.find((x) => x.id === circleId);
+    if (!c || c.status !== "forming") break;
+    const before = c.memberIds.length;
+    s = addApplicant(s, circleId);
+    if (s.circles.find((x) => x.id === circleId)!.memberIds.length === before) break;
+  }
+  return s;
+}
+
+/** The month of the first draw: this month if draw day is still ahead, else next month. */
+export function firstDrawMonth(clock: DemoState["clock"]): number {
+  return clock.day < DRAW_DAY ? clock.month : clock.month + 1;
+}
+
+/** Full: take every member's deposit and schedule the first draw. */
+function startCircle(state: DemoState, circleId: string): DemoState {
+  const circle = state.circles.find((c) => c.id === circleId)!;
+  const deposit = depositFor(circle.contribution);
+  const startMonth = firstDrawMonth(state.clock);
+  const inCircle = new Set(circle.memberIds);
+  const members = state.members.map((m) =>
+    inCircle.has(m.id) ? { ...m, walletBalance: roundOMR(m.walletBalance - deposit) } : m,
+  );
+  const deposits = circle.memberIds.map((memberId) => ({ circleId, memberId, amount: deposit, status: "held" as const }));
+  const pot = potValue(circle.contribution, circle.months);
+  const when = `the ${ordinalDay(DRAW_DAY)} of ${monthLabel(startMonth)}`;
+  const notifications = circle.memberIds.includes(YOU_ID)
+    ? [
+        {
+          id: state.notifications.length + 1,
+          ...state.clock,
+          circleId,
+          tone: "good" as const,
+          title: "Your circle is full",
+          text: `${circle.months} members matched for ${formatOMR(circle.contribution)} a month. Your ${formatOMR(deposit)} deposit is held by the bank. The first draw for the ${formatOMR(pot)} pot is on ${when}.`,
+          read: false,
+        },
+      ]
+    : [];
+  return {
+    ...state,
+    members,
+    circles: state.circles.map((c) => (c.id === circleId ? { ...c, status: "active" as const, startMonth } : c)),
+    deposits: [...state.deposits, ...deposits],
+    notifications: [...state.notifications, ...notifications],
+    events: [
+      ...state.events,
+      {
+        ...state.clock,
+        circleId,
+        tone: "good",
+        text: `Circle full with ${circle.months} members. ${formatOMR(deposit * circle.months)} in deposits held. First draw on ${when}.`,
+      },
+    ],
+  };
+}
