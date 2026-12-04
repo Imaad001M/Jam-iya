@@ -340,5 +340,5 @@ fieldset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 .ending > :nth-child(4) { animation-delay: 750ms; }
 
 /* Join, amount step: the deposit rule, said once and plainly */
-.deposit-note { align-self: flex-start; margin-top: var(--space-xs); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-control); background: var(--color-maroon-wash); color: var(--color-ink); }
-.deposit-note strong { color: var(--color-maroon); font-weight: 600; font-size: var(--text-lg); }
+.deposit-note { align-self: flex-start; margin-top: var(--space-xs); padding: var(--space-2xs) var(--space-xs); border-radius: var(--radius-control); background: var(--color-maroon-wash); color: var(--color-ink); font-size: var(--text-sm); }
+.deposit-note strong { color: var(--color-maroon); font-weight: 600; font-size: var(--text-md); }
