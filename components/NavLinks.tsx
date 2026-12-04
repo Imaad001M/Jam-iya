@@ -8,7 +8,6 @@ const links = [
   { href: "/", label: "Circles" },
   { href: "/join", label: "Join" },
   { href: "/notifications", label: "Inbox" },
-  { href: "/bank", label: "Bank" },
 ];
 
 function isActive(href: string, pathname: string | null) {

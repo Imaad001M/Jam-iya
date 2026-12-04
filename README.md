@@ -37,7 +37,7 @@ The AI text is only shown if it arrives within 4 seconds and every number in it 
 4. **Waiting room**: aliases fill the seats one by one. When the sixth arrives the circle starts, the deposit is taken and the Inbox gets a message.
 5. **Fast-forward to draw**: the countdown hits zero, names cycle and land on the winner, with a draw code anyone can re-run.
 6. Tick **Short at next draw**, then **Fast-forward** again: Faisal is OMR 30.000 short, the bridge fund covers it (fee OMR 0.600), the pot stays whole, and his risk goes from 25 green to 30 amber with the reason.
-7. **Bank**: deposits held, 1 circle at risk with its reason, OMR 0.600 revenue. **Fast-forward** once more: repaid on payday, circles at risk back to 0.
+7. **Fast-forward** once more: the cover is repaid on payday and the Inbox says so.
 
 ## Where things are
 
@@ -45,6 +45,6 @@ The AI text is only shown if it arrives within 4 seconds and every number in it 
 - `lib/matching.ts`: sign-up, joining, simulated matching (always eligible applicants) and aliases
 - `lib/simulate.ts`: Fast-forward to the next draw: salaries, collection, bridge cover, the seeded random draw, notifications and refunds
 - `lib/random.ts`: the seeded randomizer behind matching and every draw (deterministic, so the demo never surprises you)
-- `lib/bank.ts`: dashboard figures and the reason for every at-risk flag
+- `lib/bank.ts`: the bank's figures and the reason for every at-risk flag (not shown in the app)
 - `lib/explain.ts`, `app/api/explain/route.ts`: the optional AI layer and its guard rails
 - `DESIGN.md`: the design system

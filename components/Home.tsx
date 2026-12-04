@@ -99,9 +99,6 @@ function Landing() {
             <Link href="/signup" className="btn btn-primary">
               Sign up
             </Link>
-            <Link href="/bank" className="btn btn-quiet">
-              The bank&rsquo;s view
-            </Link>
           </div>
         </div>
         <Ring size={200} className="landing-ring" label="Six seats, one per member; yours in maroon" />

@@ -80,7 +80,7 @@ DRAW_DAY = 28                // collection and draw day
 3. Summary, consent, Accept. The waiting room fills with aliases; the circle starts.
 4. Fast-forward to draw: the reveal lands on a winner; Inbox gets a message.
 5. Tick "Short at next draw", Fast-forward: bridge cover, the pot stays whole, risk 25 green to 30 amber.
-6. Bank view: deposits held, a circle at risk with its reason, bridge revenue. Fast-forward again: repaid, at risk back to 0.
+6. Fast-forward again: the cover is repaid on payday; the Inbox says so.
 
 ## Screens
 
@@ -88,7 +88,7 @@ DRAW_DAY = 28                // collection and draw day
 2. **Sign up** (`/signup`): the credit and salary disclosure, ready-made people, or your own figures
 3. **Join** (`/join`): amount, period (with the eligibility reason per option), summary with consent
 4. **Circle** (`/circles/[id]`): waiting room, countdown, ring, draw reveal, members (aliases), draws with codes, your position (deposit, risk, nudge, bridge cover)
-5. **Inbox** (`/notifications`), **Bank view** (`/bank`)
+5. **Inbox** (`/notifications`). The bank view is hidden: not shown in the app.
 6. **Demo controls** (floating): Fast-forward to draw, Short at next draw, Reset demo
 
 ## LLM usage (optional layer, template fallback required)
