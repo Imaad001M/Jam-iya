@@ -49,6 +49,18 @@ export function SignUp() {
 
   return (
     <div className="flex flex-col gap-12">
+      <div className="disclosure">
+        <h3>What we check</h3>
+        <ul>
+          <li>
+            <strong>Your credit score.</strong> It must be 500 or more. No score yet? We check your salary instead.
+          </li>
+          <li>
+            <strong>Your salary.</strong> What you pay each month can be at most 40% of your monthly salary.
+          </li>
+        </ul>
+      </div>
+
       <section className="flex flex-col gap-4" aria-labelledby="people-heading">
         <h1 id="people-heading" className="h2">Quick start: pick a person</h1>
         <ul className="persona-grid">
@@ -64,17 +76,6 @@ export function SignUp() {
             </li>
           ))}
         </ul>
-        <div className="disclosure mt-4">
-          <h3>We check 2 things</h3>
-          <ul>
-            <li>
-              <strong>Your credit score.</strong> It must be 500 or more. No score yet? We check your salary instead.
-            </li>
-            <li>
-              <strong>Your salary.</strong> What you pay each month can be at most 40% of your monthly salary.
-            </li>
-          </ul>
-        </div>
       </section>
 
       <section className="flex flex-col gap-6 border-t border-rule pt-10" aria-labelledby="own-heading">
