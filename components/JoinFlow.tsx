@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EmptyState } from "@/components/EmptyState";
 import { HowItWorks } from "@/components/HowItWorks";
-import { dateLabel, formatOMR, formatPercent, ordinalDay } from "@/lib/format";
+import { dateLabel, formatOMR, ordinalDay } from "@/lib/format";
 import { firstDrawMonth, you } from "@/lib/matching";
 import {
   AMOUNT_OPTIONS,
@@ -78,7 +78,7 @@ export function JoinFlow() {
             <span className="h2">Select how much you want to contribute</span>
             <span className="text-muted">You pay it on the {ordinalDay(DRAW_DAY)}.</span>
             <span className="deposit-note">
-              Deposit: <strong>{formatPercent(DEPOSIT_MONTHS)}</strong> of your monthly amount. You get it all back at
+              Deposit: <strong>{DEPOSIT_MONTHS} times</strong> your monthly amount. You get it all back at
               the end.
             </span>
           </legend>
