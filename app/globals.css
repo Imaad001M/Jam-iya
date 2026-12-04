@@ -334,10 +334,6 @@ fieldset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 /* The end of a circle: thank you, and the tagline in English and Arabic */
 .tagline { display: flex; flex-direction: column; gap: var(--space-2xs); margin: 0; font-family: var(--font-display); font-size: var(--text-3xl); line-height: 1.2; color: var(--color-maroon); }
 .tagline [lang="ar"] { font-family: var(--font-arabic); font-weight: 600; line-height: 1.6; }
-.ending > * { animation: hiw-in var(--dur-long) var(--ease-out) both; }
-.ending > :nth-child(2) { animation-delay: 300ms; }
-.ending > :nth-child(3) { animation-delay: 600ms; }
-.ending > :nth-child(4) { animation-delay: 750ms; }
 
 /* Join, amount step: the deposit rule, said once and plainly */
 .deposit-note { align-self: flex-start; margin-top: var(--space-xs); padding: var(--space-2xs) var(--space-xs); border-radius: var(--radius-control); background: var(--color-maroon-wash); color: var(--color-ink); font-size: var(--text-sm); }
@@ -356,3 +352,31 @@ fieldset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 .ring-g[data-state="latest"] { color: var(--color-paper); }
 .ring-g[data-you] { color: var(--color-maroon); }
 .ring-g[data-you][data-state="won"], .ring-g[data-you][data-state="latest"] { color: var(--color-maroon-ink); }
+
+/* The thank-you page: centred, one idea, the ring lighting up seat by seat */
+.finale { display: flex; flex-direction: column; align-items: center; gap: var(--space-xl); padding-block: var(--space-xl) var(--space-2xl); text-align: center; }
+.finale h1 { font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1.05; color: var(--color-maroon); overflow-wrap: break-word; min-width: 0; }
+.finale-copy { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); }
+.finale-facts { justify-content: center; text-align: left; }
+.finale-tagline { align-items: center; font-size: clamp(2rem, 5vw, 3.2rem); }
+.finale-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); }
+.finale > * { animation: hiw-in var(--dur-long) var(--ease-out) both; }
+.finale > :nth-child(2) { animation-delay: 900ms; }
+.finale > :nth-child(3) { animation-delay: 1200ms; }
+.finale > :nth-child(4) { animation-delay: 1600ms; }
+.finale > :nth-child(5) { animation-delay: 1900ms; }
+.finale > :nth-child(6) { animation-delay: 1900ms; }
+.finale-ring .ring-g { transform-box: fill-box; transform-origin: center; animation: seat-light var(--dur-long) var(--ease-out) both; }
+.finale-ring .ring-g:nth-child(1) { animation-delay: 110ms; }
+.finale-ring .ring-g:nth-child(2) { animation-delay: 220ms; }
+.finale-ring .ring-g:nth-child(3) { animation-delay: 330ms; }
+.finale-ring .ring-g:nth-child(4) { animation-delay: 440ms; }
+.finale-ring .ring-g:nth-child(5) { animation-delay: 550ms; }
+.finale-ring .ring-g:nth-child(6) { animation-delay: 660ms; }
+.finale-ring .ring-g:nth-child(7) { animation-delay: 770ms; }
+.finale-ring .ring-g:nth-child(8) { animation-delay: 880ms; }
+.finale-ring .ring-g:nth-child(9) { animation-delay: 990ms; }
+.finale-ring .ring-g:nth-child(10) { animation-delay: 1100ms; }
+.finale-ring .ring-g:nth-child(11) { animation-delay: 1210ms; }
+.finale-ring .ring-g:nth-child(12) { animation-delay: 1320ms; }
+@keyframes seat-light { from { opacity: 0.2; transform: scale(0.6); } to { opacity: 1; transform: none; } }

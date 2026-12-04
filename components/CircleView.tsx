@@ -5,6 +5,7 @@
 //   active:   countdown to the next draw, the ring, your position, the draws so far
 //   complete: every member has received the pot once; deposits refunded
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { CircleStatusChip, RiskChip, YouTag } from "@/components/Chips";
@@ -89,6 +90,7 @@ function WaitingRoom({ circle }: { circle: Circle }) {
 // --- Active and complete ----------------------------------------------------------
 
 function Running({ state, circle, me }: { state: DemoState; circle: Circle; me: Member }) {
+  const router = useRouter();
   const [reveal, setReveal] = useState<number | null>(null);
   const [seen, setSeen] = useState(circle.winners.length);
   // A new draw since this screen opened: play the reveal (adjusting state during render, per React docs).
@@ -105,7 +107,11 @@ function Running({ state, circle, me }: { state: DemoState; circle: Circle; me: 
 
   return (
     <>
-      {reveal !== null ? <DrawReveal key={reveal} circle={circle} index={reveal} onClose={() => setReveal(null)} /> : null}
+      {reveal !== null ? <DrawReveal key={reveal} circle={circle} index={reveal} onClose={() => {
+            setReveal(null);
+            // The last payout closes the circle: go to its thank-you page.
+            if (circle.status === "complete" && reveal === circle.months - 1) router.push(`/circles/${circle.id}/thank-you`);
+          }} /> : null}
 
       <section className="grid items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)]" aria-labelledby="next-heading">
         <div className="flex flex-col items-center gap-4">
@@ -134,19 +140,15 @@ function Running({ state, circle, me }: { state: DemoState; circle: Circle; me: 
             <DrawTrack circle={circle} />
           </div>
         ) : (
-          <div className="ending flex flex-col items-start gap-6">
+          <div className="flex flex-col items-start gap-4">
             <div className="flex flex-col gap-2">
-              <h2 id="next-heading">Thank you{me.name ? `, ${me.name.split(" ")[0]}` : ""}</h2>
+              <h2 id="next-heading">Finished</h2>
               <p className="lead">
                 Everyone got {formatOMR(pot)}. Your {formatOMR(depositFor(circle.contribution))} deposit is back in your
                 wallet.
               </p>
             </div>
-            <p className="tagline">
-              <span lang="en">Good Things Go Around.</span>
-              <span lang="ar" dir="rtl">الخير يدور.</span>
-            </p>
-            <Link href="/join" className="btn btn-primary">Start a new circle</Link>
+            <Link href={`/circles/${circle.id}/thank-you`} className="btn btn-primary">See your thank-you</Link>
             <DrawTrack circle={circle} />
           </div>
         )}

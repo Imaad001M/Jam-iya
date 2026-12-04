@@ -40,9 +40,15 @@ export function Inbox() {
                 <span className="text-sm text-muted">{dateLabel(n)}</span>
               </div>
               <p>{n.text}</p>
-              <Link href={`/circles/${n.circleId}`} className="row-link text-sm">
-                Open circle
-              </Link>
+              {n.title === "Circle finished" ? (
+                <Link href={`/circles/${n.circleId}/thank-you`} className="row-link text-sm">
+                  See your thank-you
+                </Link>
+              ) : (
+                <Link href={`/circles/${n.circleId}`} className="row-link text-sm">
+                  Open circle
+                </Link>
+              )}
             </li>
           ))}
         </ul>

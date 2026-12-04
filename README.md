@@ -38,6 +38,7 @@ The AI text is only shown if it arrives within 4 seconds and every number in it 
 5. **Fast-forward to payout**: the countdown hits zero, names cycle and land on who gets paid, with a check code.
 6. Tick **Short next payout**, then **Fast-forward** again: Faisal is OMR 30 short, **We covered you** (fee OMR 0.6), and his risk goes from 25 (low) to 30 (medium), with every reason listed.
 7. **Fast-forward** once more: the money is paid back on payday and the Inbox says so.
+8. Keep fast-forwarding until the last payout. Press **OK** on it and the **thank-you page** opens: the ring lights up, what you paid and got, the deposit back, and "Good Things Go Around." in English and Arabic.
 
 ## Where things are
 
