@@ -148,7 +148,7 @@ function Running({ state, circle, me }: { state: DemoState; circle: Circle; me: 
                 wallet.
               </p>
             </div>
-            <Link href={`/circles/${circle.id}/thank-you`} className="btn btn-primary">See your thank-you</Link>
+            <Link href={`/circles/${circle.id}/thank-you`} className="btn btn-primary">View your circle summary</Link>
             <DrawTrack circle={circle} />
           </div>
         )}

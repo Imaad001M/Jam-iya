@@ -42,7 +42,7 @@ export function Inbox() {
               <p>{n.text}</p>
               {n.title === "Circle finished" ? (
                 <Link href={`/circles/${n.circleId}/thank-you`} className="row-link text-sm">
-                  See your thank-you
+                  View your circle summary
                 </Link>
               ) : (
                 <Link href={`/circles/${n.circleId}`} className="row-link text-sm">
