@@ -101,7 +101,13 @@ function Landing() {
             </Link>
           </div>
         </div>
-        <Ring size={200} className="landing-ring" label="A group of six, you in maroon" />
+        <div className="landing-mark">
+          <Ring size={200} className="landing-ring" label="A group of six, you in maroon" />
+          <p className="tagline landing-tagline">
+            <span lang="en">Good Things Go Around.</span>
+            <span lang="ar" dir="rtl">الخير يدور.</span>
+          </p>
+        </div>
       </section>
 
       <section className="flex flex-col gap-6" aria-labelledby="how-heading">
