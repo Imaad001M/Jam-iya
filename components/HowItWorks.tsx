@@ -120,16 +120,15 @@ export function HowItWorks({ amount, months }: { amount: number; months: number 
       </div>
 
       <svg viewBox={`0 0 ${W} ${H}`} className="hiw-stage" aria-hidden="true">
-        {/* The bank, holding the money in the middle */}
+        {/* Jam'iya (the bank), holding the money in the middle */}
         <g className="hiw-bank">
-          <rect x={BANK.x - 30} y={BANK.y - 13} width="60" height="26" rx="6" />
-          <text x={BANK.x} y={BANK.y + 4.5} textAnchor="middle">Bank</text>
+          <rect x={BANK.x - 36} y={BANK.y - 13} width="72" height="26" rx="6" />
+          <text x={BANK.x} y={BANK.y + 4.5} textAnchor="middle">Jam’iya</text>
         </g>
 
         {/* The pot in the middle: grows as money arrives, empties on payout */}
         <g className="hiw-pot" data-state={frame.kind === "pay" ? "full" : "empty"}>
-          <circle cx={CX} cy={CY} r="34" />
-          <text x={CX} y={CY + 4} textAnchor="middle">{formatOMR(pot)}</text>
+          <circle cx={CX} cy={CY} r="38" />
         </g>
 
         {/* Seats: you are the top seat, in maroon */}
@@ -172,6 +171,9 @@ export function HowItWorks({ amount, months }: { amount: number; months: number 
             />
           );
         })}
+
+        {/* The payout figure, drawn above the coins so it stays readable */}
+        <text className="hiw-pot-label" x={CX} y={CY + 4} textAnchor="middle">{formatOMR(pot)}</text>
 
         {/* The payout: one big coin from the middle to this month's person */}
         {(() => {

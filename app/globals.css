@@ -319,7 +319,7 @@ fieldset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 .hiw-pot circle { fill: var(--color-paper); stroke: var(--color-slate); stroke-width: 1.5; }
 .hiw-pot { transform-box: fill-box; transform-origin: center; transition: transform var(--dur-long) var(--ease-out); }
 .hiw-pot[data-state="full"] { transform: scale(1.18); }
-.hiw-pot text { fill: var(--color-ink); font-family: var(--font-body); font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hiw-pot-label { fill: var(--color-ink); font-family: var(--font-body); font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--color-paper); stroke-width: 3px; stroke-linejoin: round; }
 .hiw-bank rect { fill: var(--color-paper); stroke: var(--color-slate); stroke-width: 1.5; }
 .hiw-bank text { fill: var(--color-ink); font-family: var(--font-body); font-size: 12px; font-weight: 500; }
 .hiw-coin { fill: var(--color-accent); stroke: var(--color-ink); stroke-width: 1.5; transition: transform 700ms var(--ease-in-out), opacity var(--dur-short) var(--ease-out); }

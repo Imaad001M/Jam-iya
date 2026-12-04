@@ -7,10 +7,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EmptyState } from "@/components/EmptyState";
 import { HowItWorks } from "@/components/HowItWorks";
-import { dateLabel, formatOMR, ordinalDay } from "@/lib/format";
+import { dateLabel, formatOMR, formatPercent, ordinalDay } from "@/lib/format";
 import { firstDrawMonth, you } from "@/lib/matching";
 import {
   AMOUNT_OPTIONS,
+  BRIDGE_FEE_RATE,
   DEPOSIT_MONTHS,
   DRAW_DAY,
   PERIOD_OPTIONS,
@@ -180,8 +181,10 @@ export function JoinFlow() {
           <label className="consent">
             <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
             <span>
-              I will pay {formatOMR(amount)} on the {ordinalDay(DRAW_DAY)} of each month for {months} months, and the{" "}
-              {formatOMR(depositFor(amount))} deposit.
+              I agree to contribute {formatOMR(amount)} on the {ordinalDay(DRAW_DAY)} of each month for {months} months,
+              and I authorise the bank to hold a refundable deposit of {formatOMR(depositFor(amount))} until the circle
+              ends. If I cannot pay in full, the bank may cover the shortfall and recover it, plus a{" "}
+              {formatPercent(BRIDGE_FEE_RATE)} fee, from my next salary.
             </span>
           </label>
 
