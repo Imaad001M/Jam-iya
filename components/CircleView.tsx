@@ -211,7 +211,7 @@ function DrawHistory({ state, circle }: { state: DemoState; circle: Circle }) {
             <tr>
               <th scope="col">No.</th>
               <th scope="col">Paid to</th>
-              <th scope="col" className="hide-sm">Check code</th>
+              <th scope="col" className="hide-sm">Draw code</th>
               <th scope="col" className="text-right">Amount</th>
             </tr>
           </thead>
@@ -284,7 +284,7 @@ function DrawReveal({ circle, index, onClose }: { circle: Circle; index: number;
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <button type="button" className="btn btn-secondary" onClick={onClose}>OK</button>
-              <span className="num text-sm text-muted">Check code {drawCode(circle.id, index)}</span>
+              <span className="num text-sm text-muted">Draw code {drawCode(circle.id, index)}</span>
             </div>
           </>
         ) : null}

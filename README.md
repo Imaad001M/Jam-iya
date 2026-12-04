@@ -35,7 +35,7 @@ The AI text is only shown if it arrives within 4 seconds and every number in it 
 2. **Join**: pick **OMR 50**. OMR 200 is blocked: **The deposit is OMR 300, but you have OMR 150**. Pick **6 months**. To see the 40% limit, sign up as **Salim Al Balushi** (salary OMR 400) instead: OMR 200 says **Over your limit of OMR 160 a month (40% of your salary)**.
 3. **Confirm**: what you pay, what you get, the deposit, the first payout date, and a short animation of how the circle runs. Tick both boxes (the monthly payment and the one-time deposit) and **Join**.
 4. **Finding people**: nicknames fill the seats one by one. When all 6 are found the circle starts, the deposit is taken and the Inbox gets a message.
-5. **Fast-forward to payout**: the countdown hits zero, names cycle and land on who gets paid, with a check code.
+5. **Fast-forward to payout**: the countdown hits zero, names cycle and land on who gets paid, with a draw code.
 6. Tick **Short next payout**, then **Fast-forward** again: Faisal is OMR 30 short, **We covered you** (fee OMR 0.6), and his risk goes from 25 (low) to 30 (medium), with every reason listed.
 7. **Fast-forward** once more: the money is paid back on payday and the Inbox says so.
 8. Keep fast-forwarding until the last payout. The circle page turns into a **thank-you**: the ring lights up, what you paid and got, the deposit back, and "Good Things Go Around." in English and Arabic.
