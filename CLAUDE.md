@@ -31,7 +31,7 @@ Pilot ask for the pitch: a small trial with one employer's staff (shared payday,
 2. **The demo must never break.** All logic is deterministic and runs locally. The LLM is optional polish: every LLM text (risk explanation, nudge message) must have a pre-written template fallback used instantly if the API call fails, is slow (over 4 seconds) or no key is set.
 3. **Keep it simple.** No authentication, no real database, no Docker, no microservices. Do not add libraries unless needed. If a choice is unclear, pick the simplest option and tell me.
 4. **No secrets in the browser.** API keys live in `.env.local` and are used only from server-side routes. Never commit `.env*`. Add them to `.gitignore`.
-5. **Show the logic.** Every score and every block must show its reason in plain language (e.g. "Blocked: pot OMR 600 is above 40% of income OMR 1,200").
+5. **Show the logic.** Every score and every block must show its reason in plain language (e.g. "Over your limit of OMR 160 a month (40% of your salary)").
 7. **Plain words.** Members may have basic English. Short sentences, everyday words, one idea per line: "payout" not "pot", "payout day" not "draw", "nickname" not "alias", "we covered you" not "bridge cover". Keep the numbers; cut the explanation around them. Detail (like the risk table) goes behind a "How we worked it out" toggle.
 6. Do not invent statistics or claim figures about Oman usage. No fake "X% of Omanis use jam'iyas" anywhere.
 
@@ -59,14 +59,14 @@ Pot value = `contribution x months`.
 ```ts
 AMOUNT_OPTIONS = [10, 20, 30, 50, 100, 200]
 PERIOD_OPTIONS = [3, 6, 9, 12]
-AFFORDABILITY_CAP = 0.40     // pot value must be <= 40% of monthly income
+AFFORDABILITY_CAP = 0.40     // monthly contribution must be <= 40% of monthly salary
 MIN_CREDIT_SCORE = 500       // below this: cannot join
 DEPOSIT_MONTHS = 1.5         // deposit = 1.5 x contribution
 BRIDGE_FEE_RATE = 0.02       // 2% flat fee on bridge cover
 DRAW_DAY = 28                // collection and draw day
 ```
 
-**Entry check** (`checkEligibility(person, contribution, months)`) returns `{ allowed, reasons[] }`: credit below 500 blocked; thin-file not blocked ("Thin-file: assessed on verified salary"); pot above 40% of income blocked with the exact numbers; wallet must cover the deposit.
+**Entry check** (`checkEligibility(person, contribution, months)`) returns `{ allowed, reasons[] }`: credit below 500 blocked; thin-file not blocked ("Thin-file: assessed on verified salary"); monthly contribution above 40% of salary blocked with the exact numbers (the number of months does not change it); wallet must cover the deposit.
 
 **Risk score** (`riskScore(member, contribution, received)`), 0 to 100 with factors: credit (>=700 +0, 500-699 +15, <500 +30, thin-file +20); contribution/income above 10% +10, above 15% +20; each late +5, each missed +15 (cap 40); payday after draw day +10; already received the pot while other factors are above 30 +10. Bands 0-29 green, 30-59 amber, 60-100 red.
 
@@ -77,7 +77,7 @@ DRAW_DAY = 28                // collection and draw day
 ## Demo script (must work in under 2 minutes)
 
 1. Landing, Sign up as Faisal (score 560, payday 30th).
-2. Join: OMR 50, the months step shows 9 and 12 months over his limit (40% cap); pick 6 months.
+2. Join: OMR 50 (OMR 200 is blocked: its OMR 300 deposit is more than his wallet); pick 6 months.
 3. Confirm, tick, Join. Nicknames fill the seats; the circle starts.
 4. Fast-forward to payout: the reveal lands on who gets paid; Inbox gets a message.
 5. Tick "Short next payout", Fast-forward: we cover him, the group still gets the full amount, risk 25 low to 30 medium.

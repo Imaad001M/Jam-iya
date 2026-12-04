@@ -60,7 +60,7 @@ export function SignUp() {
               <strong>Your credit score.</strong> It must be 500 or more. No score yet? We check your salary instead.
             </li>
             <li>
-              <strong>Your salary.</strong> Your payout can be at most 40% of your monthly salary.
+              <strong>Your salary.</strong> What you pay each month can be at most 40% of your monthly salary.
             </li>
           </ul>
         </div>

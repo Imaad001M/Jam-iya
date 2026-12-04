@@ -35,7 +35,7 @@ test("every matched applicant passes the entry check, for every option", () => {
       const { state, circleId } = joinCircle(signUp(createSeed(), rich), amount, months);
       const c = state.circles.find((x) => x.id === circleId)!;
       for (let i = 1; i < months; i++) {
-        assert.equal(checkEligibility(makeApplicant(c, i), amount, months).allowed, true, `${amount} x ${months}, seat ${i}`);
+        assert.equal(checkEligibility(makeApplicant(c, i), amount).allowed, true, `${amount} x ${months}, seat ${i}`);
       }
     }
   }

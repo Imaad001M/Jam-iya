@@ -9,7 +9,7 @@ import type { Circle, Eligibility, EligibilityReason, Member, Risk, RiskBand, Ri
 export const AMOUNT_OPTIONS = [10, 20, 30, 50, 100, 200]; // OMR a month
 export const PERIOD_OPTIONS = [3, 6, 9, 12]; // months; also the number of members
 
-export const AFFORDABILITY_CAP = 0.4; // pot value must be <= 40% of monthly income
+export const AFFORDABILITY_CAP = 0.4; // the monthly contribution must be <= 40% of monthly salary
 export const MIN_CREDIT_SCORE = 500; // below this: cannot join
 export const DEPOSIT_MONTHS = 1.5; // deposit = 1.5 months of contribution, held for the whole circle
 export const BRIDGE_FEE_RATE = 0.02; // 2% flat fee on cover from the bridge fund
@@ -53,9 +53,9 @@ export function depositFor(contribution: number): number {
   return roundOMR(contribution * DEPOSIT_MONTHS);
 }
 
-/** The smallest income that passes the affordability cap for a pot. */
-export function minIncomeForPot(pot: number): number {
-  return roundOMR(pot / AFFORDABILITY_CAP);
+/** The smallest salary that passes the affordability cap for a monthly contribution. */
+export function minIncomeFor(contribution: number): number {
+  return roundOMR(contribution / AFFORDABILITY_CAP);
 }
 
 export function riskBand(score: number): RiskBand {
@@ -71,10 +71,10 @@ type Applicant = Pick<Member, "monthlyIncome" | "creditScore" | "walletBalance" 
 /**
  * Can this person join a circle of `contribution` a month for `months` months?
  *   1. credit score at or above the minimum (thin-file: assessed on salary instead)
- *   2. pot at most 40% of verified monthly income
+ *   2. the monthly contribution at most 40% of verified monthly salary
  *   3. wallet covers the 1.5-month deposit
  */
-export function checkEligibility(person: Applicant, contribution: number, months: number): Eligibility {
+export function checkEligibility(person: Applicant, contribution: number): Eligibility {
   const reasons: EligibilityReason[] = [];
   let allowed = true;
 
@@ -90,18 +90,18 @@ export function checkEligibility(person: Applicant, contribution: number, months
     reasons.push({ kind: "pass", text: `Credit score ${person.creditScore} is ${MIN_CREDIT_SCORE} or more` });
   }
 
-  const pot = potValue(contribution, months);
+  // The cap is on what you pay each month, not on the payout: months do not change it.
   const limit = roundOMR(person.monthlyIncome * AFFORDABILITY_CAP);
-  if (pot > limit) {
+  if (contribution > limit) {
     allowed = false;
     reasons.push({
       kind: "block",
-      text: `Over your limit of ${formatOMR(limit)} (${formatPercent(AFFORDABILITY_CAP)} of your salary)`,
+      text: `Over your limit of ${formatOMR(limit)} a month (${formatPercent(AFFORDABILITY_CAP)} of your salary)`,
     });
   } else {
     reasons.push({
       kind: "pass",
-      text: `Within your limit of ${formatOMR(limit)} (${formatPercent(AFFORDABILITY_CAP)} of your salary)`,
+      text: `Within your limit of ${formatOMR(limit)} a month (${formatPercent(AFFORDABILITY_CAP)} of your salary)`,
     });
   }
 

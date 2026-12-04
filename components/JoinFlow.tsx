@@ -49,8 +49,8 @@ export function JoinFlow() {
     );
   }
 
-  const anyAllowed = (a: number) => PERIOD_OPTIONS.some((m) => checkEligibility(me, a, m).allowed);
-  const eligibility = amount !== null && months !== null ? checkEligibility(me, amount, months) : null;
+  const anyAllowed = (a: number) => checkEligibility(me, a).allowed;
+  const eligibility = amount !== null && months !== null ? checkEligibility(me, amount) : null;
 
   function accept() {
     if (amount === null || months === null) return;
@@ -97,7 +97,7 @@ export function JoinFlow() {
                       Deposit <span className="font-medium text-maroon">{formatOMR(depositFor(a))}</span>
                     </span>
                   ) : (
-                    <span className="text-sm text-muted">Over your limit</span>
+                    <span className="text-sm text-error">{firstBlock(checkEligibility(me, a))}</span>
                   )}
                 </label>
               );
@@ -119,7 +119,7 @@ export function JoinFlow() {
           </legend>
           <div className="option-grid option-grid-wide">
             {PERIOD_OPTIONS.map((m) => {
-              const e = checkEligibility(me, amount, m);
+              const e = checkEligibility(me, amount);
               const block = firstBlock(e);
               return (
                 <label key={m} className="option" data-blocked={!e.allowed || undefined}>

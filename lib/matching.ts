@@ -5,7 +5,7 @@
 // members never see each other's names.
 
 import { formatOMR, monthLabel, ordinalDay, roundOMR } from "./format.ts";
-import { DRAW_DAY, checkEligibility, depositFor, minIncomeForPot, potValue } from "./rules.ts";
+import { DRAW_DAY, checkEligibility, depositFor, minIncomeFor, potValue } from "./rules.ts";
 import { pick, rng } from "./random.ts";
 import type { Circle, DemoState, Member, Profile } from "./types.ts";
 
@@ -66,7 +66,7 @@ function aliasFor(circle: Circle, index: number): string {
  */
 export function joinCircle(state: DemoState, contribution: number, months: number): { state: DemoState; circleId: string | null } {
   const me = you(state);
-  if (!me || !checkEligibility(me, contribution, months).allowed) return { state, circleId: null };
+  if (!me || !checkEligibility(me, contribution).allowed) return { state, circleId: null };
   const id = nextCircleId(state);
   const draft: Circle = {
     id,
@@ -92,9 +92,8 @@ export function joinCircle(state: DemoState, contribution: number, months: numbe
 /** A matched applicant for seat `index`: generated from the seed, eligible by construction. */
 export function makeApplicant(circle: Circle, index: number): Member {
   const next = rng(`${circle.id}:applicant:${index}`);
-  const pot = potValue(circle.contribution, circle.months);
-  const minIncome = minIncomeForPot(pot);
-  const income = Math.max(Math.ceil((minIncome * (1.05 + next() * 1.4)) / 10) * 10, 350);
+  const minIncome = minIncomeFor(circle.contribution);
+  const income = Math.max(Math.ceil((minIncome * (1.05 + next() * 1.4)) / 10) * 10, 450 + Math.floor(next() * 12) * 50);
   const thin = next() < 0.2;
   const late = next() < 0.6 ? 0 : Math.floor(next() * 4);
   const deposit = depositFor(circle.contribution);
@@ -117,7 +116,7 @@ export function addApplicant(state: DemoState, circleId: string): DemoState {
   const index = circle.memberIds.length;
   const applicant = makeApplicant(circle, index);
   // Guard: a generated applicant must pass the same entry check as everyone else.
-  if (!checkEligibility(applicant, circle.contribution, circle.months).allowed) return state;
+  if (!checkEligibility(applicant, circle.contribution).allowed) return state;
   const alias = aliasFor(circle, index);
   const updated: Circle = {
     ...circle,
