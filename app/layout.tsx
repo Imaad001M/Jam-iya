@@ -52,8 +52,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <footer className="border-t border-rule">
           {/* Bottom padding leaves room for the floating demo panel. */}
           <div className="container flex flex-wrap items-center justify-between gap-2 pt-6 pb-28 text-sm text-muted">
-            <p>Simulated demo data. No real accounts, payments or credit checks.</p>
-            <p>Built for the National Bank of Oman fintech hackathon</p>
+            <p>Simulated demo data. No real money, accounts or credit checks.</p>
           </div>
         </footer>
 

@@ -1,7 +1,7 @@
 // Chips. Every chip carries a word, never colour alone.
 import type { Risk, RiskBand } from "@/lib/types";
 
-const bandText: Record<RiskBand, string> = { green: "Green", amber: "Amber", red: "Red" };
+const bandText: Record<RiskBand, string> = { green: "Low", amber: "Medium", red: "High" };
 
 export function RiskChip({ risk, bandOnly = false }: { risk: Risk; bandOnly?: boolean }) {
   return (
@@ -11,7 +11,7 @@ export function RiskChip({ risk, bandOnly = false }: { risk: Risk; bandOnly?: bo
   );
 }
 
-const statusText = { forming: "Matching", active: "Running", complete: "Complete" } as const;
+const statusText = { forming: "Finding people", active: "Running", complete: "Finished" } as const;
 
 export function CircleStatusChip({ status }: { status: keyof typeof statusText }) {
   return (

@@ -32,6 +32,7 @@ Pilot ask for the pitch: a small trial with one employer's staff (shared payday,
 3. **Keep it simple.** No authentication, no real database, no Docker, no microservices. Do not add libraries unless needed. If a choice is unclear, pick the simplest option and tell me.
 4. **No secrets in the browser.** API keys live in `.env.local` and are used only from server-side routes. Never commit `.env*`. Add them to `.gitignore`.
 5. **Show the logic.** Every score and every block must show its reason in plain language (e.g. "Blocked: pot OMR 600 is above 40% of income OMR 1,200").
+7. **Plain words.** Members may have basic English. Short sentences, everyday words, one idea per line: "payout" not "pot", "payout day" not "draw", "nickname" not "alias", "we covered you" not "bridge cover". Keep the numbers; cut the explanation around them. Detail (like the risk table) goes behind a "How we worked it out" toggle.
 6. Do not invent statistics or claim figures about Oman usage. No fake "X% of Omanis use jam'iyas" anywhere.
 
 ## Stack
@@ -76,10 +77,10 @@ DRAW_DAY = 28                // collection and draw day
 ## Demo script (must work in under 2 minutes)
 
 1. Landing, Sign up as Faisal (score 560, payday 30th).
-2. Join: OMR 50, period step shows 9 and 12 months blocked by the 40% cap; pick 6 months.
-3. Summary, consent, Accept. The waiting room fills with aliases; the circle starts.
-4. Fast-forward to draw: the reveal lands on a winner; Inbox gets a message.
-5. Tick "Short at next draw", Fast-forward: bridge cover, the pot stays whole, risk 25 green to 30 amber.
+2. Join: OMR 50, the months step shows 9 and 12 months over his limit (40% cap); pick 6 months.
+3. Confirm, tick, Join. Nicknames fill the seats; the circle starts.
+4. Fast-forward to payout: the reveal lands on who gets paid; Inbox gets a message.
+5. Tick "Short next payout", Fast-forward: we cover him, the group still gets the full amount, risk 25 low to 30 medium.
 6. Fast-forward again: the cover is repaid on payday; the Inbox says so.
 
 ## Screens

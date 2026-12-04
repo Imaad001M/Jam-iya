@@ -23,12 +23,12 @@ export function Inbox() {
         </div>
         {unread > 0 ? (
           <button type="button" className="btn btn-secondary" onClick={markNotificationsRead}>
-            Mark all as read
+            Mark all read
           </button>
         ) : null}
       </div>
       {items.length === 0 ? (
-        <EmptyState title="Nothing yet" body="When your circle fills, and after every draw, a message lands here." />
+        <EmptyState title="No messages yet" body="We will message you when your circle starts, and after every payout." />
       ) : (
         <ul className="inbox">
           {items.map((n) => (
@@ -41,7 +41,7 @@ export function Inbox() {
               </div>
               <p>{n.text}</p>
               <Link href={`/circles/${n.circleId}`} className="row-link text-sm">
-                Open the circle
+                Open circle
               </Link>
             </li>
           ))}

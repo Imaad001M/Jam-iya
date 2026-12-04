@@ -25,11 +25,10 @@ export function inDays(days: number): string {
 /** One line on where a circle is: matching, next draw, or done. */
 export function circleLine(circle: Circle, clock: Clock): string {
   if (circle.status === "forming") {
-    const left = circle.months - circle.memberIds.length;
-    return `Matching: ${circle.memberIds.length} of ${circle.months} found, ${left} to go`;
+    return `Finding people: ${circle.memberIds.length} of ${circle.months}`;
   }
-  if (circle.status === "complete") return `Complete: all ${circle.months} draws held`;
+  if (circle.status === "complete") return "Finished: everyone got paid";
   const next = nextDraw(circle);
   if (!next) return "Running";
-  return `Draw ${next.index + 1} of ${circle.months} ${inDays(daysBetween(clock, next.date))}`;
+  return `Payout ${next.index + 1} of ${circle.months} ${inDays(daysBetween(clock, next.date))}`;
 }

@@ -22,13 +22,13 @@ export function DemoPanel() {
   const inCircle = state.circles.some((c) => c.status !== "complete" && c.memberIds.includes("you"));
 
   function onFastForward() {
-    const before = getDemoState().events.length;
+    const before = getDemoState().notifications.length;
     fastForward();
     const after = getDemoState();
-    const added = after.events.slice(before);
-    // Lead with what needs attention (bridge cover), else the draw.
-    const headline = added.find((e) => e.tone === "warn") ?? added.findLast((e) => e.text.startsWith("Draw")) ?? added[0];
-    setStatus(`Now the ${dateLabel(after.clock)}. ${headline ? headline.text : ""}`);
+    const added = after.notifications.slice(before);
+    // The user's own newest message; money we covered comes first.
+    const headline = added.find((n) => n.tone === "warn") ?? added.at(-1);
+    setStatus(`Now the ${dateLabel(after.clock)}. ${headline ? `${headline.title}. ${headline.text}` : ""}`);
   }
 
   return (
@@ -43,10 +43,10 @@ export function DemoPanel() {
           className="btn btn-secondary"
           onClick={onFastForward}
           disabled={idle}
-          title={idle ? "Join a circle first" : `Run the calendar to the ${dateLabel(nextDrawDate(state.clock))}`}
+          title={idle ? "Join a circle first" : `Jump to the ${dateLabel(nextDrawDate(state.clock))}`}
         >
           <span>
-            Fast-forward<span className="hide-sm"> to draw</span>
+            Fast-forward<span className="hide-sm"> to payout</span>
           </span>
         </button>
         {inCircle ? (
@@ -57,7 +57,7 @@ export function DemoPanel() {
               onChange={(e) => setShortNextDraw(e.target.checked)}
             />
             <span>
-              Short<span className="hide-sm"> at next draw</span>
+              Short<span className="hide-sm"> next payout</span>
             </span>
           </label>
         ) : null}
@@ -66,7 +66,7 @@ export function DemoPanel() {
           className="btn btn-quiet"
           onClick={() => {
             resetDemo();
-            setStatus("Demo reset. Nobody is signed up and there are no circles.");
+            setStatus("Demo reset.");
           }}
         >
           <span>

@@ -57,26 +57,25 @@ test("40% cap: a pot of OMR 600 needs income of at least OMR 1,500", () => {
   assert.equal(checkEligibility(member({ monthlyIncome: 1500 }), 100, 6).allowed, true);
   const blocked = checkEligibility(member({ monthlyIncome: 1499 }), 100, 6);
   assert.equal(blocked.allowed, false);
-  assert.match(firstBlock(blocked)!, /Blocked: pot OMR 600\.000 is above 40% of income OMR 1,499\.000/);
-  assert.match(firstBlock(blocked)!, /at least OMR 1,500\.000/);
+  assert.match(firstBlock(blocked)!, /Over your limit of OMR 599\.600 \(40% of your salary\)/);
 });
 
 test("credit below 500 is blocked, with the score in the reason", () => {
   const e = checkEligibility(member({ creditScore: 480 }), 10, 3);
   assert.equal(e.allowed, false);
-  assert.match(firstBlock(e)!, /credit score below minimum \(480 is under 500\)/);
+  assert.match(firstBlock(e)!, /Credit score 480 is below 500/);
 });
 
 test("thin-file is not blocked: assessed on salary", () => {
   const e = checkEligibility(member({ creditScore: null }), 10, 3);
   assert.equal(e.allowed, true);
-  assert.ok(e.reasons.some((r) => r.kind === "note" && /Thin-file: assessed on verified salary/.test(r.text)));
+  assert.ok(e.reasons.some((r) => r.kind === "note" && /No credit score yet, so we checked your salary instead/.test(r.text)));
 });
 
 test("wallet must cover the deposit", () => {
   const e = checkEligibility(member({ walletBalance: 70 }), 50, 3);
   assert.equal(e.allowed, false);
-  assert.match(firstBlock(e)!, /the OMR 75\.000 deposit is more than the wallet balance of OMR 70\.000/);
+  assert.match(firstBlock(e)!, /The deposit is OMR 75\.000, but you have OMR 70\.000/);
 });
 
 // Risk score ------------------------------------------------------------------

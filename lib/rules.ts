@@ -70,18 +70,15 @@ export function checkEligibility(person: Applicant, contribution: number, months
   let allowed = true;
 
   if (person.creditScore === null) {
-    reasons.push({
-      kind: "note",
-      text: `Thin-file: assessed on verified salary (${formatOMR(person.monthlyIncome)}) instead of a credit score`,
-    });
+    reasons.push({ kind: "note", text: "No credit score yet, so we checked your salary instead" });
   } else if (person.creditScore < MIN_CREDIT_SCORE) {
     allowed = false;
     reasons.push({
       kind: "block",
-      text: `Blocked: credit score below minimum (${person.creditScore} is under ${MIN_CREDIT_SCORE})`,
+      text: `Credit score ${person.creditScore} is below ${MIN_CREDIT_SCORE}`,
     });
   } else {
-    reasons.push({ kind: "pass", text: `Credit score ${person.creditScore} meets the minimum of ${MIN_CREDIT_SCORE}` });
+    reasons.push({ kind: "pass", text: `Credit score ${person.creditScore} is ${MIN_CREDIT_SCORE} or more` });
   }
 
   const pot = potValue(contribution, months);
@@ -90,12 +87,12 @@ export function checkEligibility(person: Applicant, contribution: number, months
     allowed = false;
     reasons.push({
       kind: "block",
-      text: `Blocked: pot ${formatOMR(pot)} is above ${formatPercent(AFFORDABILITY_CAP)} of income ${formatOMR(person.monthlyIncome)} (limit ${formatOMR(limit)}). It needs an income of at least ${formatOMR(minIncomeForPot(pot))}`,
+      text: `Over your limit of ${formatOMR(limit)} (${formatPercent(AFFORDABILITY_CAP)} of your salary)`,
     });
   } else {
     reasons.push({
       kind: "pass",
-      text: `Pot ${formatOMR(pot)} is within ${formatPercent(AFFORDABILITY_CAP)} of income ${formatOMR(person.monthlyIncome)} (limit ${formatOMR(limit)})`,
+      text: `Within your limit of ${formatOMR(limit)} (${formatPercent(AFFORDABILITY_CAP)} of your salary)`,
     });
   }
 
@@ -104,10 +101,10 @@ export function checkEligibility(person: Applicant, contribution: number, months
     allowed = false;
     reasons.push({
       kind: "block",
-      text: `Blocked: the ${formatOMR(deposit)} deposit is more than the wallet balance of ${formatOMR(person.walletBalance)}`,
+      text: `The deposit is ${formatOMR(deposit)}, but you have ${formatOMR(person.walletBalance)}`,
     });
   } else {
-    reasons.push({ kind: "pass", text: `Wallet ${formatOMR(person.walletBalance)} covers the ${formatOMR(deposit)} deposit` });
+    reasons.push({ kind: "pass", text: `You have enough for the ${formatOMR(deposit)} deposit` });
   }
 
   return { allowed, reasons };
@@ -122,13 +119,13 @@ export function firstBlock(e: Eligibility): string | null {
 
 function creditFactor(member: Member): RiskFactor {
   const s = member.creditScore;
-  const label = "Credit history";
-  if (s === null) return { key: "credit", label, points: RISK_POINTS_THIN_FILE, detail: "No credit history yet (thin-file)" };
-  if (s >= RISK_CREDIT_GOOD) return { key: "credit", label, points: 0, detail: `Credit score ${s} is ${RISK_CREDIT_GOOD} or above` };
+  const label = "Credit score";
+  if (s === null) return { key: "credit", label, points: RISK_POINTS_THIN_FILE, detail: "No credit score yet" };
+  if (s >= RISK_CREDIT_GOOD) return { key: "credit", label, points: 0, detail: `Credit score ${s} (${RISK_CREDIT_GOOD} or more)` };
   if (s >= MIN_CREDIT_SCORE) {
-    return { key: "credit", label, points: RISK_POINTS_CREDIT_FAIR, detail: `Credit score ${s} is between ${MIN_CREDIT_SCORE} and ${RISK_CREDIT_GOOD - 1}` };
+    return { key: "credit", label, points: RISK_POINTS_CREDIT_FAIR, detail: `Credit score ${s} (under ${RISK_CREDIT_GOOD})` };
   }
-  return { key: "credit", label, points: RISK_POINTS_CREDIT_POOR, detail: `Credit score ${s} is below ${MIN_CREDIT_SCORE}` };
+  return { key: "credit", label, points: RISK_POINTS_CREDIT_POOR, detail: `Credit score ${s} (under ${MIN_CREDIT_SCORE})` };
 }
 
 function affordabilityFactor(member: Member, contribution: number): RiskFactor {
@@ -138,9 +135,9 @@ function affordabilityFactor(member: Member, contribution: number): RiskFactor {
   else if (ratio > RISK_AFFORD_MID) points = 10;
   return {
     key: "affordability",
-    label: "Affordability",
+    label: "Amount vs salary",
     points,
-    detail: `${formatOMR(contribution)} a month is ${formatPercent(ratio)} of income ${formatOMR(member.monthlyIncome)}`,
+    detail: `${formatOMR(contribution)} is ${formatPercent(ratio)} of your salary`,
   };
 }
 
@@ -148,17 +145,17 @@ function historyFactor(member: Member): RiskFactor {
   const { onTime, late, missed } = member.history;
   const raw = late * RISK_POINTS_LATE + missed * RISK_POINTS_MISSED;
   const points = Math.min(raw, RISK_HISTORY_CAP);
-  const capped = raw > RISK_HISTORY_CAP ? `, capped at ${RISK_HISTORY_CAP}` : "";
-  return { key: "history", label: "Payment history", points, detail: `${onTime} on time, ${late} late, ${missed} missed${capped}` };
+  const capped = raw > RISK_HISTORY_CAP ? ` (counted up to ${RISK_HISTORY_CAP})` : "";
+  return { key: "history", label: "Past payments", points, detail: `${onTime} on time, ${late} late, ${missed} missed${capped}` };
 }
 
 function timingFactor(member: Member): RiskFactor {
   const after = member.paydayDay > DRAW_DAY;
   return {
     key: "timing",
-    label: "Payday timing",
+    label: "Payday",
     points: after ? RISK_POINTS_TIMING : 0,
-    detail: `Salary lands on the ${ordinalDay(member.paydayDay)}, ${after ? "after" : "before"} the ${ordinalDay(DRAW_DAY)} draw day`,
+    detail: `Salary comes on the ${ordinalDay(member.paydayDay)}, ${after ? "after" : "before"} the ${ordinalDay(DRAW_DAY)}`,
   };
 }
 
@@ -173,13 +170,13 @@ export function riskScore(member: Member, contribution: number, received: boolea
   const applies = received && base > RISK_RECEIVED_THRESHOLD;
   factors.push({
     key: "received",
-    label: "Already received",
+    label: "Already paid out",
     points: applies ? RISK_POINTS_RECEIVED : 0,
     detail: received
       ? applies
-        ? `Has received the pot and other factors total ${base}, above ${RISK_RECEIVED_THRESHOLD}`
-        : `Has received the pot; other factors total ${base}, not above ${RISK_RECEIVED_THRESHOLD}`
-      : "Has not received the pot yet",
+        ? `Already got paid, and the other points add up to ${base} (over ${RISK_RECEIVED_THRESHOLD})`
+        : `Already got paid; the other points add up to ${base} (not over ${RISK_RECEIVED_THRESHOLD})`
+      : "Not paid out yet",
   });
   const score = Math.max(0, Math.min(100, base + (applies ? RISK_POINTS_RECEIVED : 0)));
   return { score, band: riskBand(score), factors };

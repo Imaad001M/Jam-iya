@@ -6,13 +6,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EmptyState } from "@/components/EmptyState";
-import { circleTitle, dateLabel, formatOMR, formatPercent, ordinalDay } from "@/lib/format";
+import { dateLabel, formatOMR, formatPercent, ordinalDay } from "@/lib/format";
 import { firstDrawMonth, you } from "@/lib/matching";
 import {
-  AFFORDABILITY_CAP,
   AMOUNT_OPTIONS,
   BRIDGE_FEE_RATE,
-  DEPOSIT_MONTHS,
   DRAW_DAY,
   PERIOD_OPTIONS,
   checkEligibility,
@@ -22,7 +20,7 @@ import {
 } from "@/lib/rules";
 import { joinNewCircle, useDemo, useHydrated } from "@/lib/store";
 
-const STEPS = ["Amount", "Period", "Summary"];
+const STEPS = ["Amount", "Months", "Confirm"];
 
 export function JoinFlow() {
   const state = useDemo();
@@ -41,7 +39,7 @@ export function JoinFlow() {
     return (
       <section className="flex flex-col items-start gap-6">
         <h1>Join a circle</h1>
-        <EmptyState title="Sign up first" body="We check your credit score and salary before you choose an amount." />
+        <EmptyState title="Sign up first" body="We need to check your credit score and salary." />
         <Link href="/signup" className="btn btn-primary">Sign up</Link>
       </section>
     );
@@ -54,7 +52,7 @@ export function JoinFlow() {
     if (amount === null || months === null) return;
     const id = joinNewCircle(amount, months);
     if (!id) {
-      setError("You can no longer join this circle. Check the reasons above.");
+      setError("You can't join this one. See why above.");
       return;
     }
     router.push(`/circles/${id}`);
@@ -77,7 +75,7 @@ export function JoinFlow() {
         <fieldset className="flex flex-col gap-6">
           <legend className="mb-6 flex flex-col gap-1">
             <span className="h2">How much each month?</span>
-            <span className="text-muted">You pay this on the {ordinalDay(DRAW_DAY)} of every month the circle runs.</span>
+            <span className="text-muted">You pay it on the {ordinalDay(DRAW_DAY)}.</span>
           </legend>
           <div className="option-grid">
             {AMOUNT_OPTIONS.map((a) => {
@@ -87,7 +85,7 @@ export function JoinFlow() {
                   <input type="radio" name="amount" value={a} checked={amount === a} onChange={() => { setAmount(a); setMonths(null); }} />
                   <span className="figure text-xl whitespace-nowrap">{formatOMR(a)}</span>
                   <span className="text-sm text-muted">
-                    {ok ? `Deposit ${formatOMR(depositFor(a))}` : "Too large for your salary or wallet"}
+                    {ok ? `Deposit ${formatOMR(depositFor(a))}` : "Too much for you"}
                   </span>
                 </label>
               );
@@ -95,7 +93,7 @@ export function JoinFlow() {
           </div>
           <div>
             <button type="button" className="btn btn-primary" disabled={amount === null} onClick={() => setStep(1)}>
-              Next: period
+              Next
             </button>
           </div>
         </fieldset>
@@ -104,8 +102,8 @@ export function JoinFlow() {
       {step === 1 && amount !== null ? (
         <fieldset className="flex flex-col gap-6">
           <legend className="mb-6 flex flex-col gap-1">
-            <span className="h2">For how long?</span>
-            <span className="text-muted">One member per month, so the period is also the size of the circle.</span>
+            <span className="h2">For how many months?</span>
+            <span className="text-muted">1 person gets paid each month, so 6 months means 6 people.</span>
           </legend>
           <div className="option-grid option-grid-wide">
             {PERIOD_OPTIONS.map((m) => {
@@ -115,7 +113,7 @@ export function JoinFlow() {
                 <label key={m} className="option" data-blocked={!e.allowed || undefined}>
                   <input type="radio" name="months" value={m} checked={months === m} disabled={!e.allowed} onChange={() => setMonths(m)} />
                   <span className="figure text-xl">{m} months</span>
-                  <span className="text-sm">{m} members, pot {formatOMR(potValue(amount, m))}</span>
+                  <span className="text-sm">You get {formatOMR(potValue(amount, m))} once</span>
                   <span className="text-sm" data-kind={e.allowed ? "pass" : "block"}>
                     {e.allowed ? "You can join" : block}
                   </span>
@@ -126,7 +124,7 @@ export function JoinFlow() {
           <div className="flex flex-wrap gap-3">
             <button type="button" className="btn btn-secondary" onClick={() => setStep(0)}>Back</button>
             <button type="button" className="btn btn-primary" disabled={months === null} onClick={() => setStep(2)}>
-              Next: summary
+              Next
             </button>
           </div>
         </fieldset>
@@ -135,77 +133,63 @@ export function JoinFlow() {
       {step === 2 && amount !== null && months !== null && eligibility ? (
         <section className="flex flex-col gap-8" aria-labelledby="summary-heading">
           <div className="flex flex-col gap-1">
-            <h2 id="summary-heading">Your circle: {circleTitle({ contribution: amount, months })}</h2>
-            <p className="text-muted">Read this before you accept.</p>
+            <h2 id="summary-heading">Check and confirm</h2>
           </div>
 
           <dl className="facts">
             <div>
-              <dt>Each month</dt>
+              <dt>You pay each month</dt>
               <dd className="figure text-xl">{formatOMR(amount)}</dd>
             </div>
             <div>
-              <dt>The pot</dt>
+              <dt>You get once</dt>
               <dd className="figure text-xl">{formatOMR(potValue(amount, months))}</dd>
             </div>
             <div>
-              <dt>Deposit ({DEPOSIT_MONTHS} months)</dt>
+              <dt>Deposit, returned at the end</dt>
               <dd className="figure text-xl text-maroon">{formatOMR(depositFor(amount))}</dd>
             </div>
             <div>
-              <dt>First draw, once full</dt>
+              <dt>First payout</dt>
               <dd className="figure text-xl">{dateLabel({ month: firstDrawMonth(state.clock), day: DRAW_DAY })}</dd>
             </div>
           </dl>
 
-          <ul className="summary-points">
+          <ol className="summary-points">
+            <li>We find {months - 1} more people. Then your circle starts.</li>
+            <li>We take the {formatOMR(depositFor(amount))} deposit then. You get it back at the end.</li>
             <li>
-              <strong>Matching.</strong> Once we find {months - 1} more people who chose {formatOMR(amount)} for {months}{" "}
-              months, the circle starts. We tell you when it is full.
+              On the {ordinalDay(DRAW_DAY)} of each month, we pick 1 person at random to get{" "}
+              {formatOMR(potValue(amount, months))}. Everyone gets a turn.
             </li>
+            <li>Others only see a nickname, not your name.</li>
             <li>
-              <strong>The deposit.</strong> When the circle starts, {formatOMR(depositFor(amount))} moves from your wallet
-              to the bank. It is your guarantee and funds the bridge fund, and it comes back when the circle ends.
+              Short on money one month? We pay for you. It comes out of your next salary, plus{" "}
+              {formatPercent(BRIDGE_FEE_RATE)}.
             </li>
-            <li>
-              <strong>The draw.</strong> On the {ordinalDay(DRAW_DAY)} of each month the bank collects from everyone,
-              then a randomizer picks one member who has not won yet. They receive the pot and everyone else is
-              notified. Everyone wins exactly once.
-            </li>
-            <li>
-              <strong>Anonymous.</strong> Members see each other only by an alias, never a name.
-            </li>
-            <li>
-              <strong>If you are short.</strong> The bridge fund covers the gap so the pot stays whole, for a{" "}
-              {formatPercent(BRIDGE_FEE_RATE)} fee, repaid on your payday.
-            </li>
-          </ul>
+          </ol>
 
           <div className="result" data-allowed={eligibility.allowed}>
-            <h3>What we checked</h3>
+            <h3>{eligibility.allowed ? "You can join" : "You can't join"}</h3>
             <ul className="reasons">
               {eligibility.reasons.map((r) => (
                 <li key={r.text} data-kind={r.kind}>{r.text}</li>
               ))}
             </ul>
-            <p className="text-sm text-muted">
-              The pot may be at most {formatPercent(AFFORDABILITY_CAP)} of your verified salary. Simulated credit
-              bureau and payroll.
-            </p>
           </div>
 
           <label className="consent">
             <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
             <span>
-              I agree to pay {formatOMR(amount)} on the {ordinalDay(DRAW_DAY)} of each month for {months} months, and to
-              the {formatOMR(depositFor(amount))} deposit when the circle starts.
+              I will pay {formatOMR(amount)} on the {ordinalDay(DRAW_DAY)} of each month for {months} months, and the{" "}
+              {formatOMR(depositFor(amount))} deposit.
             </span>
           </label>
 
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" className="btn btn-secondary" onClick={() => setStep(1)}>Back</button>
             <button type="button" className="btn btn-primary" disabled={!agreed || !eligibility.allowed} onClick={accept}>
-              Accept and find members
+              Join
             </button>
             {error ? <p className="text-sm text-error" role="alert">{error}</p> : null}
           </div>

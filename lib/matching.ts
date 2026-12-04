@@ -166,7 +166,7 @@ function startCircle(state: DemoState, circleId: string): DemoState {
           circleId,
           tone: "good" as const,
           title: "Your circle is full",
-          text: `${circle.months} members matched for ${formatOMR(circle.contribution)} a month. Your ${formatOMR(deposit)} deposit is held by the bank. The first draw for the ${formatOMR(pot)} pot is on ${when}.`,
+          text: `We found all ${circle.months} people. We took your ${formatOMR(deposit)} deposit. First payout of ${formatOMR(pot)}: ${when}.`,
           read: false,
         },
       ]

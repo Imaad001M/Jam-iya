@@ -40,7 +40,7 @@ test("every member wins exactly once, then deposits are refunded", () => {
   assert.equal(c.winners.length, 6);
   assert.equal(new Set(c.winners).size, 6);
   assert.ok(end.deposits.every((d) => d.status === "refunded"));
-  assert.ok(end.notifications.some((n) => n.title === "Circle complete"));
+  assert.ok(end.notifications.some((n) => n.title === "Circle finished"));
 });
 
 test("short on draw day: the bridge fund covers it and it is repaid on payday", () => {
@@ -61,7 +61,7 @@ test("short on draw day: the bridge fund covers it and it is repaid on payday", 
 
   s = advanceToNextDraw(s); // through the 30th of Month 2
   assert.equal(s.advances[0].status, "repaid");
-  assert.ok(s.notifications.some((n) => n.title === "Bridge cover repaid"));
+  assert.ok(s.notifications.some((n) => n.title === "Paid back"));
 });
 
 test("fast-forward is deterministic", () => {

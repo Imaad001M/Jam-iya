@@ -95,7 +95,7 @@ export function advanceToNextDraw(state: DemoState): DemoState {
       m.history.onTime += 1;
       events.push({ month, day, circleId: a.circleId, tone: "good", text: `Bridge cover of ${formatOMR(a.amount)} repaid on payday with the ${formatOMR(a.fee)} fee.` });
       if (m.isYou) {
-        notify({ month, day, circleId: a.circleId, tone: "good", title: "Bridge cover repaid", text: `${formatOMR(owed)} was repaid from today's salary, including the ${formatOMR(a.fee)} fee. It counts as an on-time payment on your record.` });
+        notify({ month, day, circleId: a.circleId, tone: "good", title: "Paid back", text: `${formatOMR(owed)} came out of today's salary, including the ${formatOMR(a.fee)} fee. This counts as paid on time.` });
       }
       return { ...a, status: "repaid" };
     });
@@ -152,8 +152,8 @@ export function advanceToNextDraw(state: DemoState): DemoState {
         if (m.isYou) {
           notify({
             month, day, circleId: circle.id, tone: "warn",
-            title: "Covered by the bridge fund",
-            text: `You were ${formatOMR(gap)} short on draw day, so the bridge fund covered it and the pot stayed whole. ${formatOMR(gap + advance.fee)} is repaid automatically on your payday, the ${ordinalDay(advance.repayOn)} of ${monthLabel(repayMonth)}. Being short counts as one late payment on your record.`,
+            title: "We covered you",
+            text: `You were ${formatOMR(gap)} short, so we paid it for you. ${formatOMR(gap + advance.fee)} comes out of your salary on the ${ordinalDay(advance.repayOn)} of ${monthLabel(repayMonth)}. This counts as 1 late payment.`,
           });
         }
       }
@@ -174,10 +174,10 @@ export function advanceToNextDraw(state: DemoState): DemoState {
         const stillIn = !circle.winners.includes(YOU_ID) && !youWon;
         notify({
           month, day, circleId: circle.id, tone: youWon ? "good" : "info",
-          title: youWon ? `You won draw ${index + 1}` : `Draw ${index + 1}: ${alias(winnerId)} won`,
+          title: youWon ? "You got paid" : `${alias(winnerId)} got paid`,
           text: youWon
-            ? `The ${formatOMR(pot)} pot is in your wallet. Keep paying ${formatOMR(circle.contribution)} a month until the circle ends so everyone gets their turn.`
-            : `${alias(winnerId)} received the ${formatOMR(pot)} pot.${left > 0 ? ` ${stillIn ? "You are in the next draw" : "Next draw"} on the ${ordinalDay(DRAW_DAY)} of ${monthLabel(month + 1)}, ${left} ${left === 1 ? "draw" : "draws"} to go.` : ""}`,
+            ? `${formatOMR(pot)} is in your wallet. Keep paying ${formatOMR(circle.contribution)} each month until the end.`
+            : `${alias(winnerId)} got ${formatOMR(pot)}.${left > 0 ? ` ${stillIn ? "You could be next" : "Next payout"}: the ${ordinalDay(DRAW_DAY)} of ${monthLabel(month + 1)}.` : ""}`,
         });
       }
 
@@ -191,7 +191,7 @@ export function advanceToNextDraw(state: DemoState): DemoState {
         });
         events.push({ month, day, circleId: circle.id, tone: "good", text: `Circle complete. Every member received the pot once and deposits were refunded.` });
         if (circle.memberIds.includes(YOU_ID)) {
-          notify({ month, day, circleId: circle.id, tone: "good", title: "Circle complete", text: `Every member has received the pot. Your ${formatOMR(depositFor(circle.contribution))} deposit is back in your wallet.` });
+          notify({ month, day, circleId: circle.id, tone: "good", title: "Circle finished", text: `Everyone got paid. Your ${formatOMR(depositFor(circle.contribution))} deposit is back in your wallet.` });
         }
         return { ...circle, winners, status: "complete" as const };
       }

@@ -9,8 +9,8 @@ import { useEffect, useState } from "react";
 import { CircleStatusChip, RiskChip, YouTag } from "@/components/Chips";
 import { EmptyState } from "@/components/EmptyState";
 import { Ring, SeatKey } from "@/components/Ring";
-import { circleSeats, inDays } from "@/components/view";
-import { circleTitle, dateLabel, formatOMR, formatPercent, ordinalDay } from "@/lib/format";
+import { circleSeats } from "@/components/view";
+import { circleTitle, dateLabel, formatOMR, formatPercent } from "@/lib/format";
 import { YOU_ID } from "@/lib/matching";
 import { nextPayday, nudgeMessage } from "@/lib/nudge";
 import { BRIDGE_FEE_RATE, DRAW_DAY, depositFor, potValue, riskInCircle } from "@/lib/rules";
@@ -32,7 +32,7 @@ export function CircleView({ circleId }: { circleId: string }) {
     return (
       <section className="flex flex-col items-start gap-6">
         <h1>Circle not found</h1>
-        <EmptyState title="This circle is not in the demo" body="It may have been cleared by Reset demo." />
+        <EmptyState title="This circle is gone" body="Reset demo removes all circles." />
         <Link href="/" className="btn btn-secondary">My circles</Link>
       </section>
     );
@@ -47,8 +47,8 @@ export function CircleView({ circleId }: { circleId: string }) {
           <CircleStatusChip status={circle.status} />
         </div>
         <p className="text-muted">
-          Pot {formatOMR(potValue(circle.contribution, circle.months))}. You appear to others as{" "}
-          <span className="text-maroon font-medium">{circle.aliases[YOU_ID]}</span>.
+          You get {formatOMR(potValue(circle.contribution, circle.months))} once. Your nickname:{" "}
+          <span className="text-maroon font-medium">{circle.aliases[YOU_ID]}</span>
         </p>
       </header>
 
@@ -74,11 +74,9 @@ function WaitingRoom({ circle }: { circle: Circle }) {
       <Ring seats={circleSeats(circle)} size={200} className="ring-large" label={`${found} of ${circle.months} seats filled`} />
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h2 id="waiting-heading">Finding members: {found} of {circle.months}</h2>
+          <h2 id="waiting-heading">Finding people: {found} of {circle.months}</h2>
           <p className="lead" role="status" aria-live="polite">
-            Once we find {left} more {left === 1 ? "person" : "people"} who chose {formatOMR(circle.contribution)} for{" "}
-            {circle.months} months, the circle starts and the {formatOMR(depositFor(circle.contribution))} deposit is
-            taken.
+            {left} more to find. Then your circle starts.
           </p>
         </div>
         <MemberList circle={circle} />
@@ -110,11 +108,11 @@ function Running({ state, circle, me }: { state: DemoState; circle: Circle; me: 
 
       <section className="grid items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)]" aria-labelledby="next-heading">
         <div className="flex flex-col items-center gap-4">
-          <Ring seats={circleSeats(circle)} size={200} className="ring-large" label={`${circle.winners.length} of ${circle.months} members have received the pot`} />
+          <Ring seats={circleSeats(circle)} size={200} className="ring-large" label={`${circle.winners.length} of ${circle.months} people paid`} />
           <div className="ring-legend">
             <span><SeatKey state="open" /> Waiting</span>
-            <span><SeatKey state="won" /> Received</span>
-            <span><SeatKey state="latest" /> Latest draw</span>
+            <span><SeatKey state="won" /> Paid</span>
+            <span><SeatKey state="latest" /> Just paid</span>
             <span><SeatKey state="open" you /> You</span>
           </div>
         </div>
@@ -122,25 +120,24 @@ function Running({ state, circle, me }: { state: DemoState; circle: Circle; me: 
         {next ? (
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-2">
-              <h2 id="next-heading">Next draw</h2>
+              <h2 id="next-heading">Next payout</h2>
               <p className="countdown">
                 <span className="figure">{daysBetween(state.clock, next.date)}</span>
                 <span>{daysBetween(state.clock, next.date) === 1 ? "day" : "days"}</span>
               </p>
               <p className="text-muted">
-                Draw {next.index + 1} of {circle.months}, {inDays(daysBetween(state.clock, next.date))} on the{" "}
-                {dateLabel(next.date)}. The bank collects {formatOMR(circle.contribution)} from each member first, then a
-                randomizer picks one of the {circle.months - circle.winners.length} who have not won yet.
+                On the {dateLabel(next.date)}. 1 of the {circle.months - circle.winners.length} people not paid yet is
+                picked at random.
               </p>
             </div>
             <DrawTrack circle={circle} />
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            <h2 id="next-heading">Circle complete</h2>
+            <h2 id="next-heading">Finished</h2>
             <p className="lead">
-              All {circle.months} members received the {formatOMR(pot)} pot once. Your{" "}
-              {formatOMR(depositFor(circle.contribution))} deposit is back in your wallet.
+              Everyone got {formatOMR(pot)}. Your {formatOMR(depositFor(circle.contribution))} deposit is back in your
+              wallet.
             </p>
             <DrawTrack circle={circle} />
           </div>
@@ -152,8 +149,8 @@ function Running({ state, circle, me }: { state: DemoState; circle: Circle; me: 
       <div className="grid gap-10 md:grid-cols-2">
         <section className="flex flex-col gap-4" aria-labelledby="members-heading">
           <div className="flex flex-col gap-1">
-            <h2 id="members-heading">Members</h2>
-            <p className="text-sm text-muted">Anonymous: aliases only, never names.</p>
+            <h2 id="members-heading">People</h2>
+            <p className="text-sm text-muted">Nicknames only</p>
           </div>
           <MemberList circle={circle} />
         </section>
@@ -166,10 +163,10 @@ function Running({ state, circle, me }: { state: DemoState; circle: Circle; me: 
 /** One segment per draw: received ones filled, the next one outlined. */
 function DrawTrack({ circle }: { circle: Circle }) {
   return (
-    <ol className="draw-track" aria-label={`${circle.winners.length} of ${circle.months} draws held`}>
+    <ol className="draw-track" aria-label={`${circle.winners.length} of ${circle.months} payouts done`}>
       {Array.from({ length: circle.months }, (_, i) => (
         <li key={i} data-state={i < circle.winners.length ? "done" : i === circle.winners.length ? "next" : "later"} data-you={circle.winners[i] === YOU_ID || undefined}>
-          <span className="visually-hidden">Draw {i + 1}</span>
+          <span className="visually-hidden">Payout {i + 1}</span>
         </li>
       ))}
     </ol>
@@ -197,7 +194,7 @@ function MemberList({ circle }: { circle: Circle }) {
             <span className="font-medium">{circle.aliases[id]}</span>
             {isYou ? <YouTag /> : null}
             <span className="ml-auto text-sm text-muted">
-              {circle.status === "forming" ? "Matched" : won === -1 ? "Waiting" : `Received in draw ${won + 1}`}
+              {circle.status === "forming" ? "Found" : won === -1 ? "Waiting" : `Paid (payout ${won + 1})`}
             </span>
           </li>
         );
@@ -211,19 +208,18 @@ function DrawHistory({ state, circle }: { state: DemoState; circle: Circle }) {
   return (
     <section className="flex flex-col gap-4" aria-labelledby="draws-heading">
       <div className="flex flex-col gap-1">
-        <h2 id="draws-heading">Draws</h2>
-        <p className="text-sm text-muted">Each draw has a code: the seed of its randomizer, so it can be re-run and checked.</p>
+        <h2 id="draws-heading">Payouts</h2>
       </div>
       {circle.winners.length === 0 ? (
-        <p className="text-muted">No draws yet. The first is on the {dateLabel({ month: circle.startMonth ?? state.clock.month, day: DRAW_DAY })}.</p>
+        <p className="text-muted">None yet. First one: {dateLabel({ month: circle.startMonth ?? state.clock.month, day: DRAW_DAY })}</p>
       ) : (
         <table className="data-table">
           <thead>
             <tr>
-              <th scope="col">Draw</th>
-              <th scope="col">Received by</th>
-              <th scope="col" className="hide-sm">Code</th>
-              <th scope="col" className="text-right">Pot</th>
+              <th scope="col">No.</th>
+              <th scope="col">Paid to</th>
+              <th scope="col" className="hide-sm">Check code</th>
+              <th scope="col" className="text-right">Amount</th>
             </tr>
           </thead>
           <tbody>
@@ -238,7 +234,6 @@ function DrawHistory({ state, circle }: { state: DemoState; circle: Circle }) {
                   <td>
                     <span className={id === YOU_ID ? "text-maroon" : undefined}>{circle.aliases[id]}</span>
                     {id === YOU_ID ? <> <YouTag /></> : null}
-                    <span className="block text-sm text-muted">{circle.memberIds.length - 1} others notified</span>
                   </td>
                   <td className="hide-sm num text-sm text-muted">{drawCode(circle.id, i)}</td>
                   <td className="num text-right">{formatOMR(pot)}</td>
@@ -280,10 +275,10 @@ function DrawReveal({ circle, index, onClose }: { circle: Circle; index: number;
     <section className="reveal" data-done={done || undefined} data-you={(done && youWon) || undefined} aria-labelledby="reveal-heading">
       <div className="flex flex-col gap-1">
         <h2 id="reveal-heading" className="font-body text-sm font-medium text-muted">
-          Draw {index + 1} of {circle.months}: picking from {pool.length} {pool.length === 1 ? "member" : "members"}
+          {done ? `Payout ${index + 1} of ${circle.months}` : `Picking 1 of ${pool.length} people`}
         </h2>
         <p className="reveal-name figure" aria-hidden={!done}>
-          {done && youWon ? "You won" : circle.aliases[shown]}
+          {done && youWon ? "You got paid" : circle.aliases[shown]}
         </p>
       </div>
       <div role="status" aria-live="polite" className="flex flex-col gap-3">
@@ -291,12 +286,12 @@ function DrawReveal({ circle, index, onClose }: { circle: Circle; index: number;
           <>
             <p className="lead">
               {youWon
-                ? `The ${formatOMR(pot)} pot is in your wallet. ${circle.memberIds.length - 1} other members were notified.`
-                : `${circle.aliases[winnerId]} receives the ${formatOMR(pot)} pot. You and ${circle.memberIds.length - 2} others were notified.`}
+                ? `${formatOMR(pot)} is in your wallet. Everyone else was told.`
+                : `${circle.aliases[winnerId]} gets ${formatOMR(pot)}. Everyone was told.`}
             </p>
             <div className="flex flex-wrap items-center gap-3">
-              <button type="button" className="btn btn-secondary" onClick={onClose}>Done</button>
-              <span className="num text-sm text-muted">Draw code {drawCode(circle.id, index)}</span>
+              <button type="button" className="btn btn-secondary" onClick={onClose}>OK</button>
+              <span className="num text-sm text-muted">Check code {drawCode(circle.id, index)}</span>
             </div>
           </>
         ) : null}
@@ -332,16 +327,16 @@ function YourPosition({
 
   return (
     <section className="flex flex-col gap-8 border-t border-rule pt-10" aria-labelledby="you-heading">
-      <h2 id="you-heading">Your position</h2>
+      <h2 id="you-heading">You</h2>
       <dl className="facts">
         <div>
-          <dt>Pot</dt>
-          <dd className="figure text-xl">{won === -1 ? "Not yet" : `Received, draw ${won + 1}`}</dd>
+          <dt>Your payout</dt>
+          <dd className="figure text-xl">{won === -1 ? "Not yet" : "Paid"}</dd>
         </div>
         <div>
           <dt>Deposit</dt>
           <dd className="figure text-xl text-maroon">{formatOMR(depositFor(circle.contribution))}</dd>
-          <dd className="text-sm text-muted">{depositHeld ? "Held by the bank until the end" : "Refunded"}</dd>
+          <dd className="text-sm text-muted">{depositHeld ? "Back to you at the end" : "Given back"}</dd>
         </div>
         <div>
           <dt>Wallet</dt>
@@ -360,46 +355,39 @@ function YourPosition({
           <span className="text-sm text-muted">Risk score</span>
           <span className="figure score" data-band={risk.band}>{risk.score}</span>
           <RiskChip risk={risk} bandOnly />
-          <span className="text-sm text-muted">0 to 29 green, 30 to 59 amber, 60 to 100 red</span>
         </div>
         <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <p className="lead" aria-live="polite">{text.explanation}</p>
-            <p className="text-sm text-muted">{source}.</p>
-          </div>
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th scope="col">Factor</th>
-                <th scope="col">Reason</th>
-                <th scope="col" className="text-right">Points</th>
-              </tr>
-            </thead>
-            <tbody>
-              {risk.factors.map((f) => (
-                <tr key={f.key} data-zero={f.points === 0 || undefined}>
-                  <th scope="row">{f.label}</th>
-                  <td>{f.detail}</td>
-                  <td className="num text-right">+{f.points}</td>
+          <p className="lead" aria-live="polite">{text.explanation}</p>
+          <p className="text-sm text-muted">0 to 29 is low, 30 to 59 is medium, 60 and up is high. Only the bank sees this.</p>
+          <details className="workings">
+            <summary>How we worked it out</summary>
+            <table className="data-table">
+              <tbody>
+                {risk.factors.map((f) => (
+                  <tr key={f.key} data-zero={f.points === 0 || undefined}>
+                    <th scope="row">{f.label}</th>
+                    <td>{f.detail}</td>
+                    <td className="num text-right">+{f.points}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row">Total</th>
+                  <td className="text-muted">{total > 100 ? "Counted up to 100" : ""}</td>
+                  <td className="num text-right font-medium">{risk.score}</td>
                 </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr>
-                <th scope="row">Total</th>
-                <td className="text-muted">{total > 100 ? "Capped at 100" : ""}</td>
-                <td className="num text-right font-medium">{risk.score}</td>
-              </tr>
-            </tfoot>
-          </table>
-          <p className="text-sm text-muted">The bank uses this to watch the circle. Other members never see it.</p>
+              </tfoot>
+            </table>
+            <p className="mt-2 text-sm text-muted">{source}.</p>
+          </details>
         </div>
       </div>
 
       {running ? (
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
-            <h3>Payday nudge</h3>
+            <h3>Your reminder</h3>
             <p className="text-sm text-muted">{nudge.when}.</p>
           </div>
           <blockquote className="nudge" aria-live="polite">{text.nudge}</blockquote>
@@ -415,30 +403,29 @@ function BridgeCard({ advance, contribution }: { advance: BridgeAdvance; contrib
   return (
     <div className="panel bridge flex flex-col gap-4" data-status={advance.status}>
       <div className="flex flex-col gap-1">
-        <h3>{active ? "Covered by the bridge fund" : "Bridge cover repaid"}</h3>
+        <h3>{active ? "We covered you" : "Paid back"}</h3>
         <p>
           {active
-            ? `You were ${formatOMR(advance.amount)} short of the ${formatOMR(contribution)} contribution on draw day, so the bridge fund covered it and the pot stayed whole. It counts as one late payment on your record.`
-            : `Repaid on payday with the fee. It counts as an on-time payment on your record.`}
+            ? `You were ${formatOMR(advance.amount)} short of ${formatOMR(contribution)}. We paid it, so the group still got the full amount. This counts as 1 late payment.`
+            : "Paid back from your salary. This counts as paid on time."}
         </p>
       </div>
       <dl className="facts">
         <div>
-          <dt>Covered</dt>
+          <dt>We paid</dt>
           <dd className="figure text-xl">{formatOMR(advance.amount)}</dd>
         </div>
         <div>
-          <dt>Fee ({formatPercent(BRIDGE_FEE_RATE)} flat)</dt>
+          <dt>Fee ({formatPercent(BRIDGE_FEE_RATE)})</dt>
           <dd className="figure text-xl">{formatOMR(advance.fee)}</dd>
         </div>
         <div>
-          <dt>{active ? "Repaid automatically" : "Repaid"}</dt>
+          <dt>{active ? "Taken from your salary" : "Paid back"}</dt>
           <dd className="figure text-xl">
             {formatOMR(total)} on the {dateLabel({ month: advance.repayMonth, day: advance.repayOn })}
           </dd>
         </div>
       </dl>
-      {active ? <p className="text-sm text-muted">Nothing to do: it comes out of your salary on the {ordinalDay(advance.repayOn)}.</p> : null}
     </div>
   );
 }

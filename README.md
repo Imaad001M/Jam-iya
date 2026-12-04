@@ -31,13 +31,13 @@ The AI text is only shown if it arrives within 4 seconds and every number in it 
 
 ## The 2-minute demo
 
-1. **Home**: the landing. **Sign up**: the page says up front that we check credit score and salary. Pick **Faisal Al Harthy** (score 560, salary lands on the 30th).
-2. **Join**: pick **OMR 50.000**. On the period step, 9 and 12 months are **blocked by the 40% cap**, with the numbers. Pick **6 months**.
-3. **Summary**: pot, OMR 75.000 deposit, first draw date, how matching, the draw, anonymity and the bridge fund work, and every check that passed. Tick the box and **Accept and find members**.
-4. **Waiting room**: aliases fill the seats one by one. When the sixth arrives the circle starts, the deposit is taken and the Inbox gets a message.
-5. **Fast-forward to draw**: the countdown hits zero, names cycle and land on the winner, with a draw code anyone can re-run.
-6. Tick **Short at next draw**, then **Fast-forward** again: Faisal is OMR 30.000 short, the bridge fund covers it (fee OMR 0.600), the pot stays whole, and his risk goes from 25 green to 30 amber with the reason.
-7. **Fast-forward** once more: the cover is repaid on payday and the Inbox says so.
+1. **Home**: the landing. **Sign up**: the page says we check 2 things, credit score and salary. Pick **Faisal Al Harthy** (score 560, paid on the 30th).
+2. **Join**: pick **OMR 50.000**. On the months step, 9 and 12 months say **Over your limit of OMR 360.000 (40% of your salary)**. Pick **6 months**.
+3. **Confirm**: what you pay, what you get, the deposit, the first payout date, 5 short rules and what we checked. Tick the box and **Join**.
+4. **Finding people**: nicknames fill the seats one by one. When all 6 are found the circle starts, the deposit is taken and the Inbox gets a message.
+5. **Fast-forward to payout**: the countdown hits zero, names cycle and land on who gets paid, with a check code.
+6. Tick **Short next payout**, then **Fast-forward** again: Faisal is OMR 30.000 short, **We covered you** (fee OMR 0.600), and his risk goes from 25 (low) to 30 (medium), with every reason listed.
+7. **Fast-forward** once more: the money is paid back on payday and the Inbox says so.
 
 ## Where things are
 

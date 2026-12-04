@@ -304,3 +304,8 @@ fieldset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
   .option-grid:not(.option-grid-wide) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
   .option-grid:not(.option-grid-wide) .figure { font-size: var(--text-lg); }
 }
+
+/* Workings: the full breakdown, one tap away. */
+.workings > summary { display: inline-flex; align-items: center; min-height: 40px; color: var(--color-ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--color-rule); text-underline-offset: 0.2em; cursor: pointer; transition: text-decoration-color var(--dur-micro) var(--ease-out); }
+.workings > summary:hover { text-decoration-color: var(--color-ink); }
+.workings[open] > summary { margin-bottom: var(--space-sm); }

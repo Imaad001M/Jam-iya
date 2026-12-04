@@ -26,25 +26,25 @@ export const DEMO_PROFILES: { key: string; label: string; profile: Profile; show
   {
     key: "maryam",
     label: "Maryam",
-    shows: "Good score, most options open",
+    shows: "Good score",
     profile: { name: "Maryam Al Lawati", monthlyIncome: 1400, paydayDay: 25, creditScore: 720, walletBalance: 400 },
   },
   {
     key: "faisal",
     label: "Faisal",
-    shows: "Fair score, salary lands after draw day",
+    shows: "OK score, paid late in the month",
     profile: { name: "Faisal Al Harthy", monthlyIncome: 900, paydayDay: 30, creditScore: 560, walletBalance: 150 },
   },
   {
     key: "priya",
     label: "Priya",
-    shows: "No credit history yet (thin-file)",
+    shows: "No credit score yet",
     profile: { name: "Priya Nair", monthlyIncome: 700, paydayDay: 26, creditScore: null, walletBalance: 120 },
   },
   {
     key: "fatma",
     label: "Fatma",
-    shows: "Score below the minimum",
+    shows: "Score too low to join",
     profile: { name: "Fatma Al Kindi", monthlyIncome: 620, paydayDay: 25, creditScore: 480, walletBalance: 90 },
   },
 ];
@@ -52,7 +52,7 @@ export const DEMO_PROFILES: { key: string; label: string; profile: Profile; show
 /** What the simulated credit bureau can return, for a custom sign-up. */
 export const BUREAU_RESULTS: { key: string; label: string; score: number | null }[] = [
   { key: "good", label: "Good: 740", score: 740 },
-  { key: "fair", label: "Fair: 600", score: 600 },
-  { key: "low", label: "Below minimum: 470", score: 470 },
-  { key: "none", label: "No credit history (thin-file)", score: null },
+  { key: "fair", label: "OK: 600", score: 600 },
+  { key: "low", label: "Too low: 470", score: 470 },
+  { key: "none", label: "No credit score yet", score: null },
 ];

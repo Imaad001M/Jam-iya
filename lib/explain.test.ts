@@ -18,7 +18,7 @@ const facts = factSheet(input);
 
 test("fact sheet carries the score, factors, deposit and draw day", () => {
   assert.match(facts, /Risk score: 25 out of 100, band green/);
-  assert.match(facts, /Payday timing: Salary lands on the 30th, after the 28th draw day \(\+10 points\)/);
+  assert.match(facts, /Payday: Salary comes on the 30th, after the 28th \(\+10 points\)/);
   assert.match(facts, /OMR 10\.000 a month for 6 months, collected and drawn on the 28th/);
   assert.match(facts, /Deposit held by the bank: OMR 15\.000/);
 });
