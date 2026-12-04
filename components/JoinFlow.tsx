@@ -186,14 +186,14 @@ export function JoinFlow() {
               <input type="checkbox" checked={agreedMonthly} onChange={(e) => setAgreedMonthly(e.target.checked)} />
               <span>
                 I agree to contribute {formatOMR(amount)} on the {ordinalDay(DRAW_DAY)} of each month for {months}{" "}
-                months. If I cannot pay in full, the bank may cover the shortfall and recover it, plus a{" "}
+                months. If I cannot pay in full, Jam&apos;iya may cover the shortfall and recover it, plus a{" "}
                 {formatPercent(BRIDGE_FEE_RATE)} fee, from my account.
               </span>
             </label>
             <label className="consent">
               <input type="checkbox" checked={agreedDeposit} onChange={(e) => setAgreedDeposit(e.target.checked)} />
               <span>
-                I authorise the bank to take a one-time refundable deposit of {formatOMR(depositFor(amount))} when the
+                I authorise Jam&apos;iya to take a one-time refundable deposit of {formatOMR(depositFor(amount))} when the
                 circle starts, and to hold it until the circle ends.
               </span>
             </label>
