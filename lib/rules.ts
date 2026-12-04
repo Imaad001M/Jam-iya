@@ -32,6 +32,15 @@ export const RISK_RECEIVED_THRESHOLD = 30; // "other factors above 30"
 export const BAND_AMBER_FROM = 30; // 0-29 green
 export const BAND_RED_FROM = 60; // 30-59 amber, 60-100 red
 
+/** When each risk factor adds points, in plain words (shown under "How we worked it out"). */
+export const RISK_RULES: Record<RiskFactor["key"], string> = {
+  credit: `+${RISK_POINTS_CREDIT_FAIR} if your credit score is under ${RISK_CREDIT_GOOD}, +${RISK_POINTS_THIN_FILE} if you have no score yet`,
+  affordability: `+10 if the monthly amount is over ${formatPercent(RISK_AFFORD_MID)} of your salary, +20 if over ${formatPercent(RISK_AFFORD_HIGH)}`,
+  history: `+${RISK_POINTS_LATE} for each late payment, +${RISK_POINTS_MISSED} for each missed one (up to ${RISK_HISTORY_CAP})`,
+  timing: `+${RISK_POINTS_TIMING} if your salary comes after the ${ordinalDay(DRAW_DAY)}`,
+  received: `+${RISK_POINTS_RECEIVED} if you were already paid and your other points are over ${RISK_RECEIVED_THRESHOLD}`,
+};
+
 // --- Basics -----------------------------------------------------------------
 
 /** Pot value = contribution x number of members (one member per month). */

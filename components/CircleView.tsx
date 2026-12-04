@@ -13,7 +13,7 @@ import { circleSeats } from "@/components/view";
 import { circleTitle, dateLabel, formatOMR, formatPercent } from "@/lib/format";
 import { YOU_ID } from "@/lib/matching";
 import { nextPayday, nudgeMessage } from "@/lib/nudge";
-import { BRIDGE_FEE_RATE, DRAW_DAY, depositFor, potValue, riskInCircle } from "@/lib/rules";
+import { BRIDGE_FEE_RATE, DRAW_DAY, RISK_RULES, depositFor, potValue, riskInCircle } from "@/lib/rules";
 import { daysBetween, drawCode, nextDraw } from "@/lib/simulate";
 import { matchOne, useDemo, useHydrated } from "@/lib/store";
 import type { BridgeAdvance, Circle, DemoState, Member } from "@/lib/types";
@@ -373,7 +373,10 @@ function YourPosition({
                 {risk.factors.map((f) => (
                   <tr key={f.key} data-zero={f.points === 0 || undefined}>
                     <th scope="row">{f.label}</th>
-                    <td>{f.detail}</td>
+                    <td>
+                      {f.detail}
+                      <span className="rule">{RISK_RULES[f.key]}</span>
+                    </td>
                     <td className="num text-right">+{f.points}</td>
                   </tr>
                 ))}
