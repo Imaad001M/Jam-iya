@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Public_Sans, Source_Serif_4 } from "next/font/google";
+import { Noto_Naskh_Arabic, Public_Sans, Source_Serif_4 } from "next/font/google";
 import { DemoPanel } from "@/components/DemoPanel";
 import { NavLinks, NavList } from "@/components/NavLinks";
 import { Ring } from "@/components/Ring";
@@ -22,6 +22,14 @@ const sourceSerif = Source_Serif_4({
   display: "swap",
 });
 
+// Arabic: Noto Naskh Arabic, only for the closing tagline.
+const notoNaskh = Noto_Naskh_Arabic({
+  variable: "--font-noto-naskh",
+  subsets: ["arabic"],
+  weight: ["600"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Jam'iya, a bank-held savings circle",
   description:
@@ -30,7 +38,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${publicSans.variable} ${sourceSerif.variable}`}>
+    <html lang="en" className={`${publicSans.variable} ${sourceSerif.variable} ${notoNaskh.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <header className="border-b border-rule">
           <nav

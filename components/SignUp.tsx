@@ -5,7 +5,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BUREAU_RESULTS, DEMO_PROFILES } from "@/lib/seed";
-import { formatOMR } from "@/lib/format";
+import { formatSalary } from "@/lib/format";
 import { you } from "@/lib/matching";
 import { signUpUser, useDemo, useHydrated } from "@/lib/store";
 import type { Profile } from "@/lib/types";
@@ -75,7 +75,7 @@ export function SignUp() {
                 <span className="font-medium">{p.profile.name}</span>
                 <span className="text-sm text-muted">{p.shows}</span>
                 <span className="text-sm">
-                  Salary {formatOMR(p.profile.monthlyIncome)}, score {p.profile.creditScore ?? "none"}
+                  Salary {formatSalary(p.profile.monthlyIncome)}, score {p.profile.creditScore ?? "none"}
                 </span>
               </button>
             </li>
@@ -84,7 +84,7 @@ export function SignUp() {
       </section>
 
       <section className="flex flex-col gap-6 border-t border-rule pt-10" aria-labelledby="own-heading">
-        <h2 id="own-heading">Or use your own details</h2>
+        <h2 id="own-heading">Or create a new profile</h2>
         <form onSubmit={onSubmit} noValidate className="grid max-w-2xl gap-x-6 gap-y-2 sm:grid-cols-2">
           <div className="field sm:col-span-2">
             <label htmlFor="su-name">Name</label>

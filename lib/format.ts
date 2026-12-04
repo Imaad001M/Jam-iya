@@ -13,6 +13,11 @@ export function formatOMR(value: number): string {
   })}`;
 }
 
+/** Salaries, without baisa: OMR 1,400 */
+export function formatSalary(value: number): string {
+  return `OMR ${Math.round(value).toLocaleString("en-US")}`;
+}
+
 /** 0.125 -> "12.5%" */
 export function formatPercent(ratio: number): string {
   const pct = Math.round(ratio * 1000) / 10;

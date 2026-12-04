@@ -6,11 +6,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EmptyState } from "@/components/EmptyState";
-import { dateLabel, formatOMR, formatPercent, ordinalDay } from "@/lib/format";
+import { HowItWorks } from "@/components/HowItWorks";
+import { dateLabel, formatOMR, ordinalDay } from "@/lib/format";
 import { firstDrawMonth, you } from "@/lib/matching";
 import {
   AMOUNT_OPTIONS,
-  BRIDGE_FEE_RATE,
   DRAW_DAY,
   PERIOD_OPTIONS,
   checkEligibility,
@@ -85,7 +85,7 @@ export function JoinFlow() {
                   <input type="radio" name="amount" value={a} checked={amount === a} onChange={() => { setAmount(a); setMonths(null); }} />
                   <span className="figure text-xl whitespace-nowrap">{formatOMR(a)}</span>
                   <span className="text-sm text-muted">
-                    {ok ? `Deposit ${formatOMR(depositFor(a))}` : "Too much for you"}
+                    {ok ? `Deposit ${formatOMR(depositFor(a))}` : "Over your limit"}
                   </span>
                 </label>
               );
@@ -155,28 +155,18 @@ export function JoinFlow() {
             </div>
           </dl>
 
-          <ol className="summary-points">
-            <li>We find {months - 1} more people. Then your circle starts.</li>
-            <li>We take the {formatOMR(depositFor(amount))} deposit then. You get it back at the end.</li>
-            <li>
-              On the {ordinalDay(DRAW_DAY)} of each month, we pick 1 person at random to get{" "}
-              {formatOMR(potValue(amount, months))}. Everyone gets a turn.
-            </li>
-            <li>Others only see a nickname, not your name.</li>
-            <li>
-              Short on money one month? We pay for you. It comes out of your next salary, plus{" "}
-              {formatPercent(BRIDGE_FEE_RATE)}.
-            </li>
-          </ol>
+          <HowItWorks amount={amount} months={months} />
 
-          <div className="result" data-allowed={eligibility.allowed}>
-            <h3>{eligibility.allowed ? "You can join" : "You can't join"}</h3>
-            <ul className="reasons">
-              {eligibility.reasons.map((r) => (
-                <li key={r.text} data-kind={r.kind}>{r.text}</li>
-              ))}
-            </ul>
-          </div>
+          {eligibility.allowed ? null : (
+            <div className="result" data-allowed="false">
+              <h3>You can&apos;t join</h3>
+              <ul className="reasons">
+                {eligibility.reasons.map((r) => (
+                  <li key={r.text} data-kind={r.kind}>{r.text}</li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <label className="consent">
             <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />

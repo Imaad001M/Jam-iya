@@ -6,7 +6,7 @@ import { CircleStatusChip } from "@/components/Chips";
 import { EmptyState } from "@/components/EmptyState";
 import { Ring } from "@/components/Ring";
 import { circleLine, circleSeats } from "@/components/view";
-import { circleTitle, formatOMR, ordinalDay } from "@/lib/format";
+import { circleTitle, formatOMR, formatSalary, ordinalDay } from "@/lib/format";
 import { YOU_ID, you } from "@/lib/matching";
 import { DRAW_DAY } from "@/lib/rules";
 import { useDemo, useHydrated } from "@/lib/store";
@@ -45,7 +45,7 @@ export function Home() {
           </div>
           <div>
             <dt>Verified salary</dt>
-            <dd className="figure text-xl">{formatOMR(me.monthlyIncome)}</dd>
+            <dd className="figure text-xl">{formatSalary(me.monthlyIncome)}</dd>
           </div>
           <div>
             <dt>Payday</dt>

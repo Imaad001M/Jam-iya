@@ -133,12 +133,19 @@ function Running({ state, circle, me }: { state: DemoState; circle: Circle; me: 
             <DrawTrack circle={circle} />
           </div>
         ) : (
-          <div className="flex flex-col gap-3">
-            <h2 id="next-heading">Finished</h2>
-            <p className="lead">
-              Everyone got {formatOMR(pot)}. Your {formatOMR(depositFor(circle.contribution))} deposit is back in your
-              wallet.
+          <div className="ending flex flex-col items-start gap-6">
+            <div className="flex flex-col gap-2">
+              <h2 id="next-heading">Thank you{me.name ? `, ${me.name.split(" ")[0]}` : ""}</h2>
+              <p className="lead">
+                Everyone got {formatOMR(pot)}. Your {formatOMR(depositFor(circle.contribution))} deposit is back in your
+                wallet.
+              </p>
+            </div>
+            <p className="tagline">
+              <span lang="en">Good Things Go Around.</span>
+              <span lang="ar" dir="rtl">الخير يدور.</span>
             </p>
+            <Link href="/join" className="btn btn-primary">Start a new circle</Link>
             <DrawTrack circle={circle} />
           </div>
         )}

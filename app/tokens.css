@@ -37,6 +37,7 @@
   --font-display: var(--font-source-serif), Georgia, ui-serif, serif;
   --font-body: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
   --font-outlier: var(--font-body);
+  --font-arabic: var(--font-noto-naskh), "Geeza Pro", "Noto Naskh Arabic", serif;
   --radius-card: 12px;
   --radius-control: 8px;
   --radius-pill: 999px;
