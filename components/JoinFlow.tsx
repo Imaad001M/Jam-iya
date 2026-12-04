@@ -7,10 +7,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EmptyState } from "@/components/EmptyState";
 import { HowItWorks } from "@/components/HowItWorks";
-import { dateLabel, formatOMR, ordinalDay } from "@/lib/format";
+import { dateLabel, formatOMR, formatPercent, ordinalDay } from "@/lib/format";
 import { firstDrawMonth, you } from "@/lib/matching";
 import {
   AMOUNT_OPTIONS,
+  DEPOSIT_MONTHS,
   DRAW_DAY,
   PERIOD_OPTIONS,
   checkEligibility,
@@ -76,6 +77,10 @@ export function JoinFlow() {
           <legend className="mb-6 flex flex-col gap-1">
             <span className="h2">Select how much you want to contribute</span>
             <span className="text-muted">You pay it on the {ordinalDay(DRAW_DAY)}.</span>
+            <span className="deposit-note">
+              Deposit: <strong>{formatPercent(DEPOSIT_MONTHS)}</strong> of your monthly amount. You get it all back at
+              the end.
+            </span>
           </legend>
           <div className="option-grid">
             {AMOUNT_OPTIONS.map((a) => {
@@ -84,9 +89,13 @@ export function JoinFlow() {
                 <label key={a} className="option" data-blocked={!ok || undefined}>
                   <input type="radio" name="amount" value={a} checked={amount === a} onChange={() => { setAmount(a); setMonths(null); }} />
                   <span className="figure text-xl whitespace-nowrap">{formatOMR(a)}</span>
-                  <span className="text-sm text-muted">
-                    {ok ? `Deposit ${formatOMR(depositFor(a))}` : "Over your limit"}
-                  </span>
+                  {ok ? (
+                    <span className="text-sm text-muted">
+                      Deposit <span className="font-medium text-maroon">{formatOMR(depositFor(a))}</span>
+                    </span>
+                  ) : (
+                    <span className="text-sm text-muted">Over your limit</span>
+                  )}
                 </label>
               );
             })}
