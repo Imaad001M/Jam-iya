@@ -122,7 +122,7 @@ export function JoinFlow() {
                 <label key={m} className="option" data-blocked={!e.allowed || undefined}>
                   <input type="radio" name="months" value={m} checked={months === m} disabled={!e.allowed} onChange={() => setMonths(m)} />
                   <span className="figure text-xl">{m} months</span>
-                  <span className="text-sm">You get {formatOMR(potValue(amount, m))} once</span>
+                  <span className="text-sm">Your payout: {formatOMR(potValue(amount, m))}</span>
                   <span className="text-sm" data-kind={e.allowed ? "pass" : "block"}>
                     {e.allowed ? "You can join" : block}
                   </span>
@@ -151,7 +151,7 @@ export function JoinFlow() {
               <dd className="figure text-xl">{formatOMR(amount)}</dd>
             </div>
             <div>
-              <dt>You get once</dt>
+              <dt>Your payout</dt>
               <dd className="figure text-xl">{formatOMR(potValue(amount, months))}</dd>
             </div>
             <div>

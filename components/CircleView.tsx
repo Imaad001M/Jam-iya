@@ -47,7 +47,7 @@ export function CircleView({ circleId }: { circleId: string }) {
           <CircleStatusChip status={circle.status} />
         </div>
         <p className="text-muted">
-          You get {formatOMR(potValue(circle.contribution, circle.months))} once. Your nickname:{" "}
+          Your payout: {formatOMR(potValue(circle.contribution, circle.months))}. Your nickname:{" "}
           <span className="text-maroon font-medium">{circle.aliases[YOU_ID]}</span>
         </p>
       </header>
