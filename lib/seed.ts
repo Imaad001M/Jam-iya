@@ -47,6 +47,13 @@ export const DEMO_PROFILES: { key: string; label: string; profile: Profile; show
     shows: "Score too low to join",
     profile: { name: "Fatma Al Kindi", monthlyIncome: 620, paydayDay: 25, creditScore: 480, walletBalance: 90 },
   },
+  {
+    // Shows the 40% limit: OMR 200 a month is over his OMR 160. His wallet covers that deposit, so the limit is the only block.
+    key: "salim",
+    label: "Salim",
+    shows: "Lower salary, limit OMR 160 a month",
+    profile: { name: "Salim Al Balushi", monthlyIncome: 400, paydayDay: 27, creditScore: 650, walletBalance: 350 },
+  },
 ];
 
 /** What the simulated credit bureau can return, for a custom sign-up. */

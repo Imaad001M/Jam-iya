@@ -132,3 +132,14 @@ test("shortfall and the 2% fee", () => {
   assert.equal(shortfall(member({ walletBalance: 80 }), 50), 0);
   assert.equal(bridgeFee(30), 0.6);
 });
+
+test("Salim (OMR 400 salary) is blocked only by the 40% limit, at OMR 200 a month", async () => {
+  const { DEMO_PROFILES } = await import("./seed.ts");
+  const salim = member(DEMO_PROFILES.find((p) => p.key === "salim")!.profile);
+  assert.equal(checkEligibility(salim, 100).allowed, true);
+  const e = checkEligibility(salim, 200);
+  assert.equal(e.allowed, false);
+  assert.deepEqual(e.reasons.filter((r) => r.kind === "block").map((r) => r.text), [
+    "Over your limit of OMR 160 a month (40% of your salary)",
+  ]);
+});

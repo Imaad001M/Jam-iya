@@ -32,7 +32,7 @@ The AI text is only shown if it arrives within 4 seconds and every number in it 
 ## The 2-minute demo
 
 1. **Home**: the landing. **Sign up**: the page says we check 2 things, credit score and salary. Pick **Faisal Al Harthy** (score 560, paid on the 30th).
-2. **Join**: pick **OMR 50**. OMR 200 is blocked: **The deposit is OMR 300, but you have OMR 150**. Pick **6 months**.
+2. **Join**: pick **OMR 50**. OMR 200 is blocked: **The deposit is OMR 300, but you have OMR 150**. Pick **6 months**. To see the 40% limit, sign up as **Salim Al Balushi** (salary OMR 400) instead: OMR 200 says **Over your limit of OMR 160 a month (40% of your salary)**.
 3. **Confirm**: what you pay, what you get, the deposit, the first payout date, and a short animation of how the circle runs. Tick both boxes (the monthly payment and the one-time deposit) and **Join**.
 4. **Finding people**: nicknames fill the seats one by one. When all 6 are found the circle starts, the deposit is taken and the Inbox gets a message.
 5. **Fast-forward to payout**: the countdown hits zero, names cycle and land on who gets paid, with a check code.
