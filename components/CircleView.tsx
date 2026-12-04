@@ -352,7 +352,7 @@ function YourPosition({
         </div>
         <div className="flex flex-col gap-4">
           <p className="lead" aria-live="polite">{text.explanation}</p>
-          <p className="text-sm text-muted">0 to 29 is low, 30 to 59 is medium, 60 and up is high..</p>
+          <p className="text-sm text-muted">0 to 29 is low, 30 to 59 is medium, 60 and up is high.</p>
           <details className="workings" data-text-source={source}>
             <summary>How we worked it out</summary>
             <table className="data-table">
