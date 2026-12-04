@@ -187,7 +187,7 @@ export function JoinFlow() {
               <span>
                 I agree to contribute {formatOMR(amount)} on the {ordinalDay(DRAW_DAY)} of each month for {months}{" "}
                 months. If I cannot pay in full, the bank may cover the shortfall and recover it, plus a{" "}
-                {formatPercent(BRIDGE_FEE_RATE)} fee, from my next salary.
+                {formatPercent(BRIDGE_FEE_RATE)} fee, from my salary account.
               </span>
             </label>
             <label className="consent">
