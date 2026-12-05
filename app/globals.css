@@ -195,9 +195,8 @@ fieldset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 
 /* The score: the biggest figure on the member screen. */
 .score { font-size: var(--text-3xl); font-size: calc(var(--text-3xl) * 1.6); line-height: 1; }
-.score[data-band="red"] { color: var(--color-error); }
-.score[data-band="amber"] { color: var(--color-watch); }
-.score[data-band="green"] { color: var(--color-safe); }
+/* The number is always ink; the band chip beside it carries the colour. */
+.score { color: var(--color-ink); }
 
 /* The nudge reads as a message, set in the body face. */
 .nudge { margin: 0; max-width: 60ch; padding: var(--space-md) var(--space-lg); border-left: 2px solid var(--color-slate); font-size: var(--text-lg); line-height: 1.5; color: var(--color-ink); }
