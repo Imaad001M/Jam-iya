@@ -1,6 +1,6 @@
 "use client";
 
-// Floating demo controls, on every screen: the simulated date, Fast-forward to
+// Floating demo controls, on every screen, marked with a gold "Demo" badge: the simulated date, Fast-forward to
 // the next draw, a presenter switch to make you short at the next draw, and Reset.
 import { useEffect, useState } from "react";
 import { dateLabel } from "@/lib/format";
@@ -33,6 +33,7 @@ export function DemoPanel() {
 
   return (
     <aside className="demo-panel" aria-label="Demo controls">
+      <span className="demo-badge" aria-hidden="true">Demo</span>
       <div className="flex flex-col">
         <span className="demo-panel-label text-sm text-muted">Simulated date</span>
         <span className="figure text-lg whitespace-nowrap">{dateLabel(state.clock)}</span>
