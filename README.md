@@ -4,7 +4,7 @@ A bank-run digital savings circle, built for the National Bank of Oman fintech h
 
 Anyone can join: sign up, pick a monthly amount (OMR 10 to 200) and a period (3 to 12 months), read the summary and accept. The app matches you with people who chose the same amount and period; once the circle is full it starts. The bank takes a deposit of 1.5 months as a guarantee and bridge fund, collects on the 28th, and a randomizer picks one member who has not won yet to receive the pot. Everyone else is notified. Members only ever see each other's aliases.
 
-Before anyone joins, the bank checks their credit score and verified salary (what you pay each month can be at most 40% of your salary) and shows the reason for every block. If a member is short on draw day, the bridge fund covers the gap so the pot stays whole, repaid on their payday with a 2% fee.
+Before anyone joins, the bank checks their credit score and verified salary (what you pay each month, across all your circles, can be at most 40% of your salary) and shows the reason for every block. If a member is short on draw day, the bridge fund covers the gap so the pot stays whole, repaid on their payday with a 2% fee.
 
 Jam'iya is not a bank account: it connects to the member's own bank account, takes the deposit and the monthly payment from it, and sends the payout to it.
 

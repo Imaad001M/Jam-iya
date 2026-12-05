@@ -7,7 +7,14 @@ import type { BridgeAdvance, Circle, Clock, Member, Risk } from "./types.ts";
 
 const bandWord = { green: "low", amber: "medium", red: "high" } as const;
 
-const firstName = (m: Member) => (m.name ?? "there").split(" ")[0];
+/** The first name in messages and in the AI facts: letters, ' and - only, so a name cannot carry instructions or new lines. */
+export function safeFirstName(name: string | null): string {
+  const first = (name ?? "").trim().split(/\s+/)[0] ?? "";
+  const clean = first.replace(/[^\p{L}'-]/gu, "").slice(0, 30);
+  return clean || "there";
+}
+
+const firstName = (m: Member) => safeFirstName(m.name);
 
 /** One sentence explaining a risk score from its factors. */
 export function riskExplanation(member: Member, risk: Risk): string {

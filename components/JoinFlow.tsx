@@ -8,7 +8,7 @@ import { useState } from "react";
 import { EmptyState } from "@/components/EmptyState";
 import { HowItWorks } from "@/components/HowItWorks";
 import { dateLabel, formatOMR, formatPercent, ordinalDay } from "@/lib/format";
-import { firstDrawMonth, you } from "@/lib/matching";
+import { firstDrawMonth, monthlyCommitment, you } from "@/lib/matching";
 import {
   AMOUNT_OPTIONS,
   BRIDGE_FEE_RATE,
@@ -49,8 +49,11 @@ export function JoinFlow() {
     );
   }
 
-  const anyAllowed = (a: number) => checkEligibility(me, a).allowed;
-  const eligibility = amount !== null && months !== null ? checkEligibility(me, amount) : null;
+  // The 40% cap counts what you already pay in your other running circles.
+  const paying = monthlyCommitment(state, me.id);
+  const check = (a: number) => checkEligibility(me, a, paying);
+  const anyAllowed = (a: number) => check(a).allowed;
+  const eligibility = amount !== null && months !== null ? check(amount) : null;
 
   function accept() {
     if (amount === null || months === null) return;
@@ -105,7 +108,7 @@ export function JoinFlow() {
                       Deposit <span className="font-medium text-maroon">{formatOMR(depositFor(a))}</span>
                     </span>
                   ) : (
-                    <span className="text-sm text-error">{firstBlock(checkEligibility(me, a))}</span>
+                    <span className="text-sm text-error">{firstBlock(check(a))}</span>
                   )}
                 </label>
               );
@@ -127,7 +130,7 @@ export function JoinFlow() {
           </legend>
           <div className="option-grid option-grid-wide">
             {PERIOD_OPTIONS.map((m) => {
-              const e = checkEligibility(me, amount);
+              const e = check(amount);
               const block = firstBlock(e);
               return (
                 <label key={m} className="option" data-blocked={!e.allowed || undefined}>

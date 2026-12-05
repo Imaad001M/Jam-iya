@@ -67,3 +67,14 @@ test("matching is deterministic", () => {
   };
   assert.deepEqual(run(), run());
 });
+
+test("you cannot join circles that together go over the 40% cap", async () => {
+  const { joinCircle, monthlyCommitment, signUp, YOU_ID } = await import("./matching.ts");
+  const { DEMO_PROFILES, createSeed } = await import("./seed.ts");
+  const faisal = DEMO_PROFILES.find((p) => p.key === "faisal")!.profile; // OMR 900, limit 360
+  const first = joinCircle(signUp(createSeed(), faisal), 200, 12);
+  assert.ok(first.circleId);
+  assert.equal(monthlyCommitment(first.state, YOU_ID), 200);
+  assert.equal(joinCircle(first.state, 200, 12).circleId, null); // 400 > 360
+  assert.ok(joinCircle(first.state, 100, 6).circleId); // 300 <= 360
+});

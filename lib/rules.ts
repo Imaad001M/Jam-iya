@@ -75,7 +75,11 @@ type Applicant = Pick<Member, "monthlyIncome" | "creditScore">;
  *   2. the monthly contribution at most 40% of verified monthly salary
  * Payments come straight from the member's linked bank account, so there is no balance to check.
  */
-export function checkEligibility(person: Applicant, contribution: number): Eligibility {
+/**
+ * `alreadyPaying` is what the person already pays each month in their other
+ * running circles: the 40% cap is on everything they pay, not one circle.
+ */
+export function checkEligibility(person: Applicant, contribution: number, alreadyPaying = 0): Eligibility {
   const reasons: EligibilityReason[] = [];
   let allowed = true;
 
@@ -93,16 +97,23 @@ export function checkEligibility(person: Applicant, contribution: number): Eligi
 
   // The cap is on what you pay each month, not on the payout: months do not change it.
   const limit = roundOMR(person.monthlyIncome * AFFORDABILITY_CAP);
-  if (contribution > limit) {
+  const cap = `${formatOMR(limit)} a month (${formatPercent(AFFORDABILITY_CAP)} of your salary)`;
+  if (contribution + alreadyPaying > limit) {
     allowed = false;
     reasons.push({
       kind: "block",
-      text: `Over your limit of ${formatOMR(limit)} a month (${formatPercent(AFFORDABILITY_CAP)} of your salary)`,
+      text:
+        alreadyPaying > 0
+          ? `You already pay ${formatOMR(alreadyPaying)} a month. Your limit is ${cap}`
+          : `Over your limit of ${cap}`,
     });
   } else {
     reasons.push({
       kind: "pass",
-      text: `Within your limit of ${formatOMR(limit)} a month (${formatPercent(AFFORDABILITY_CAP)} of your salary)`,
+      text:
+        alreadyPaying > 0
+          ? `Within your limit of ${cap}, with the ${formatOMR(alreadyPaying)} you already pay`
+          : `Within your limit of ${cap}`,
     });
   }
 

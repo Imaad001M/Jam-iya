@@ -63,9 +63,16 @@ function aliasFor(circle: Circle, index: number): string {
  * Accept a summary: the user joins a new circle of this amount and period.
  * Returns the state unchanged (and no id) if the user is not signed up or not eligible.
  */
+/** What a member already pays each month across their circles that are still running (forming or active). */
+export function monthlyCommitment(state: DemoState, memberId: string): number {
+  return state.circles
+    .filter((c) => c.status !== "complete" && c.memberIds.includes(memberId))
+    .reduce((sum, c) => sum + c.contribution, 0);
+}
+
 export function joinCircle(state: DemoState, contribution: number, months: number): { state: DemoState; circleId: string | null } {
   const me = you(state);
-  if (!me || !checkEligibility(me, contribution).allowed) return { state, circleId: null };
+  if (!me || !checkEligibility(me, contribution, monthlyCommitment(state, me.id)).allowed) return { state, circleId: null };
   const id = nextCircleId(state);
   const draft: Circle = {
     id,

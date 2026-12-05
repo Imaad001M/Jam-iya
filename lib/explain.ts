@@ -4,8 +4,8 @@
 // lib/nudge.ts are used. The template is always the source of truth.
 
 import { circleTitle, formatOMR, ordinalDay } from "./format.ts";
-import { nudgeMessage, riskExplanation } from "./nudge.ts";
-import { DRAW_DAY, depositFor, riskInCircle } from "./rules.ts";
+import { nudgeMessage, riskExplanation, safeFirstName } from "./nudge.ts";
+import { AMOUNT_OPTIONS, DRAW_DAY, PERIOD_OPTIONS, depositFor, riskInCircle } from "./rules.ts";
 import type { BridgeAdvance, Circle, Member } from "./types.ts";
 
 export const AI_TIMEOUT_MS = 4000;
@@ -35,7 +35,7 @@ export function templateResult({ member, circle, advance }: ExplainInput, note: 
 export function factSheet({ member, circle, advance }: ExplainInput): string {
   const risk = riskInCircle(member, circle);
   const nudge = nudgeMessage(member, circle, advance);
-  const first = (member.name ?? "there").split(" ")[0];
+  const first = safeFirstName(member.name);
   const lines = [
     `Member first name: ${first}`,
     `Risk score: ${risk.score} out of 100, band ${risk.band} (0 to 29 green, 30 to 59 amber, 60 to 100 red)`,
@@ -95,23 +95,110 @@ export function checkReply(reply: unknown, facts: string): string | null {
 }
 
 /** Light shape check on the request body; the route answers 400 otherwise. */
+// Limits on what the route accepts. Anything outside them is a bad request,
+// never text for the model.
+export const MAX_BODY_CHARS = 20_000;
+export const MAX_NAME_CHARS = 60;
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+const isInt = (v: unknown, min: number, max: number): v is number =>
+  typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
+const isNum = (v: unknown, min: number, max: number): v is number =>
+  typeof v === "number" && Number.isFinite(v) && v >= min && v <= max;
+const isId = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 40;
+
+/**
+ * Checks every field the route uses, with its type and range, and rebuilds
+ * clean objects (unknown fields are dropped). Returns null for anything off.
+ */
 export function parseInput(body: unknown): ExplainInput | null {
-  if (!body || typeof body !== "object") return null;
-  const { member, circle, advance } = body as Record<string, unknown>;
-  const m = member as Member | undefined;
-  const c = circle as Circle | undefined;
+  if (!isObj(body)) return null;
+  const { member: m, circle: c, advance: a } = body;
+  if (!isObj(m) || !isObj(c)) return null;
+
+  const h = m.history;
   if (
-    !m ||
-    typeof m.monthlyIncome !== "number" ||
-    typeof m.paydayDay !== "number" ||
-    !m.history ||
-    !c ||
-    typeof c.contribution !== "number" ||
-    typeof c.months !== "number" ||
-    !Array.isArray(c.winners)
+    !isId(m.id) ||
+    !(m.name === null || (typeof m.name === "string" && m.name.length <= MAX_NAME_CHARS)) ||
+    !isNum(m.monthlyIncome, 1, 100_000) ||
+    !isInt(m.paydayDay, 1, 30) ||
+    !(m.creditScore === null || isInt(m.creditScore, 300, 900)) ||
+    !isObj(h) ||
+    !isInt(h.onTime, 0, 1000) ||
+    !isInt(h.late, 0, 1000) ||
+    !isInt(h.missed, 0, 1000)
   ) {
     return null;
   }
-  const a = advance && typeof advance === "object" ? (advance as BridgeAdvance) : null;
-  return { member: m, circle: c, advance: a };
+  const member: Member = {
+    id: m.id,
+    isYou: m.isYou === true,
+    name: m.name as string | null,
+    monthlyIncome: m.monthlyIncome,
+    paydayDay: m.paydayDay,
+    creditScore: m.creditScore as number | null,
+    history: { onTime: h.onTime, late: h.late, missed: h.missed },
+  };
+
+  const months = c.months;
+  if (
+    !isId(c.id) ||
+    typeof c.contribution !== "number" ||
+    !AMOUNT_OPTIONS.includes(c.contribution) ||
+    typeof months !== "number" ||
+    !PERIOD_OPTIONS.includes(months) ||
+    !Array.isArray(c.memberIds) ||
+    c.memberIds.length > months ||
+    !c.memberIds.every(isId) ||
+    !Array.isArray(c.winners) ||
+    c.winners.length > months ||
+    !c.winners.every(isId) ||
+    !(c.status === "forming" || c.status === "active" || c.status === "complete") ||
+    !isInt(c.createdMonth, 0, 1000) ||
+    !(c.startMonth === null || isInt(c.startMonth, 0, 1000)) ||
+    !isObj(c.aliases) ||
+    !Object.values(c.aliases).every((v) => typeof v === "string" && v.length <= 40)
+  ) {
+    return null;
+  }
+  const circle: Circle = {
+    id: c.id,
+    contribution: c.contribution,
+    months,
+    memberIds: c.memberIds,
+    aliases: c.aliases as Record<string, string>,
+    status: c.status,
+    createdMonth: c.createdMonth,
+    startMonth: c.startMonth as number | null,
+    winners: c.winners,
+  };
+
+  let advance: BridgeAdvance | null = null;
+  if (a !== null && a !== undefined) {
+    if (
+      !isObj(a) ||
+      !isId(a.memberId) ||
+      !isId(a.circleId) ||
+      !isInt(a.month, 0, 1000) ||
+      !isNum(a.amount, 0, c.contribution) ||
+      !isNum(a.fee, 0, c.contribution) ||
+      !isInt(a.repayOn, 1, 30) ||
+      !isInt(a.repayMonth, 0, 1000) ||
+      !(a.status === "active" || a.status === "repaid")
+    ) {
+      return null;
+    }
+    advance = {
+      memberId: a.memberId,
+      circleId: a.circleId,
+      month: a.month,
+      amount: a.amount,
+      fee: a.fee,
+      repayOn: a.repayOn,
+      repayMonth: a.repayMonth,
+      status: a.status,
+    };
+  }
+  return { member, circle, advance };
 }
+

@@ -165,3 +165,13 @@ test("the reminder shows only when there is something to do", async () => {
   assert.equal(reminderNeeded(member({ paydayDay: 25 }), cover), true); // covered money about to come out
   assert.equal(reminderNeeded(member({ paydayDay: 25 }), { ...cover, status: "repaid" }), false);
 });
+
+test("the 40% cap counts what you already pay in other circles", () => {
+  const p = member({ monthlyIncome: 900 }); // limit OMR 360
+  assert.equal(checkEligibility(p, 200, 0).allowed, true);
+  const e = checkEligibility(p, 200, 200);
+  assert.equal(e.allowed, false);
+  assert.equal(firstBlock(e), "You already pay OMR 200 a month. Your limit is OMR 360 a month (40% of your salary)");
+  assert.equal(checkEligibility(p, 100, 200).allowed, true); // 300 of 360
+  assert.equal(checkEligibility(p, 10, 360).allowed, false);
+});

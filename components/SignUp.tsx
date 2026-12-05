@@ -9,6 +9,10 @@ import { formatSalary } from "@/lib/format";
 import { signUpUser, useHydrated } from "@/lib/store";
 import type { Profile } from "@/lib/types";
 
+// Highest monthly salary the form accepts, in OMR. Stops "Infinity" or typos
+// like 1e9 from making every amount look affordable.
+const MAX_SALARY = 100_000;
+
 export function SignUp() {
   const router = useRouter();
   const hydrated = useHydrated();
@@ -22,7 +26,11 @@ export function SignUp() {
   const paydayN = Number(payday);
   const errors = {
     name: name.trim() ? "" : "Please write your name",
-    income: incomeN > 0 ? "" : "Please write your salary",
+    income: !income.trim()
+      ? "Please write your salary"
+      : Number.isFinite(incomeN) && incomeN >= 1 && incomeN <= MAX_SALARY
+        ? ""
+        : `Write a salary from 1 to ${MAX_SALARY.toLocaleString("en")}`,
     payday: Number.isInteger(paydayN) && paydayN >= 1 && paydayN <= 30 ? "" : "Write a day from 1 to 30",
   };
   const valid = Object.values(errors).every((e) => !e);

@@ -22,12 +22,22 @@ export function ThankYou({ circleId }: { circleId: string }) {
   const me = state.members.find((m) => m.id === YOU_ID);
 
   if (!hydrated) return <div className="skeleton h-64 w-full" aria-busy="true" aria-label="Loading" />;
-  if (!circle || !me || circle.status !== "complete") {
+  if (!circle || !me) {
+    // Same as the circle page for a circle that does not exist.
+    return (
+      <section className="flex flex-col items-start gap-6">
+        <h1>Circle not found</h1>
+        <EmptyState title="This circle is gone" body="Reset demo removes all circles." />
+        <Link href="/circles" className="btn btn-secondary">My circles</Link>
+      </section>
+    );
+  }
+  if (circle.status !== "complete") {
     return (
       <section className="flex flex-col items-start gap-6">
         <h1>Not finished yet</h1>
         <EmptyState title="This page opens when everyone has been paid" body="Keep going: your turn is coming." />
-        <Link href={circle ? `/circles/${circle.id}` : "/"} className="btn btn-secondary">Back to the circle</Link>
+        <Link href={`/circles/${circle.id}`} className="btn btn-secondary">Back to the circle</Link>
       </section>
     );
   }
