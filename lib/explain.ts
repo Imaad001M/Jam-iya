@@ -59,7 +59,7 @@ Use only the facts you are given. Never add a number, amount, date, percentage o
 
 Write two things:
 1. explanation: exactly one short sentence explaining the member's risk score to the member. Name the score, then the factors that add the most points.
-2. nudge: a short, friendly message to the member, addressed by first name, at most 30 words. It must match the situation in the facts (money we covered being paid back, or a reminder before the 28th). No emoji, no exclamation marks, no pressure.
+2. nudge: one short, friendly sentence to the member, addressed by first name, at most 30 words. It must match the situation in the facts (money we covered being paid back, or a reminder before the 28th). No emoji, no exclamation marks, no pressure.
 
 The readers may have basic English. Use short sentences and everyday words: say "payout", not "pot"; "we covered you", not "bridge cover". No jargon.`;
 
@@ -86,6 +86,7 @@ export function checkReply(reply: unknown, facts: string): string | null {
     return "the reply was missing a text";
   }
   if (sentences(explanation) !== 1) return "the explanation was not one sentence";
+  if (sentences(nudge) !== 1) return "the nudge was not one sentence";
   if (nudge.trim().split(/\s+/).length > NUDGE_MAX_WORDS) return "the nudge was too long";
   const known = new Set(numbers(facts));
   const unknown = numbers(`${explanation} ${nudge}`).filter((n) => !known.has(n));

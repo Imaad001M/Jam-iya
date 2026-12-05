@@ -33,7 +33,7 @@ test("template result says 'Your' and why it was used", () => {
 test("a reply built only from the facts passes", () => {
   const reply = {
     explanation: "Your risk score is 25 out of 100, which is low, mostly from a credit score of 560 (+15 points) and salary landing on the 30th (+10 points).",
-    nudge: "Hi Faisal, OMR 10 is collected on the 28th, before your salary lands on the 30th. Keeping it in your bank account avoids bridge cover.",
+    nudge: "Hi Faisal, OMR 10 is collected on the 28th, before your salary lands on the 30th, so please keep it in your bank account.",
   };
   assert.equal(checkReply(reply, facts), null);
 });
@@ -55,7 +55,8 @@ test("a rounded amount is rejected", () => {
 });
 
 test("wrong sentence count or shape falls back", () => {
-  assert.match(checkReply({ explanation: "One sentence. Then another.", nudge: "Hi." }, facts)!, /one sentence/);
+  assert.match(checkReply({ explanation: "One sentence. Then another.", nudge: "Hi." }, facts)!, /explanation was not one sentence/);
+  assert.match(checkReply({ explanation: "One sentence.", nudge: "Hi. Bye." }, facts)!, /nudge was not one sentence/);
   assert.match(checkReply({ explanation: 3 }, facts)!, /missing a text/);
   assert.match(checkReply(null, facts)!, /format/);
 });

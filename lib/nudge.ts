@@ -22,7 +22,7 @@ export function riskExplanation(member: Member, risk: Risk): string {
 export type Nudge = { when: string; text: string };
 
 /**
- * A short, friendly message timed to the member's payday.
+ * A short, friendly message timed to the member's payday, in one sentence.
  * Salary before draw day: send on payday. After: send two days before draw day,
  * while there is still time to set the money aside.
  */
@@ -35,18 +35,18 @@ export function nudgeMessage(member: Member, circle: Circle, advance: BridgeAdva
   if (advance && advance.status === "active") {
     return {
       when: `Sent on payday, the ${ordinalDay(advance.repayOn)}`,
-      text: `Hi ${first}, today ${formatOMR(advance.amount + advance.fee)} comes out of your bank account to pay back what we covered. You don't need to do anything.`,
+      text: `Hi ${first}, today ${formatOMR(advance.amount + advance.fee)} comes out of your bank account to pay back what we covered, so you don't need to do anything.`,
     };
   }
   if (member.paydayDay > DRAW_DAY) {
     return {
       when: `Sent on the ${ordinalDay(DRAW_DAY - 2)}, 2 days before`,
-      text: `Hi ${first}, ${amount} is due on the ${draw}. Your salary comes later, on the ${pay}, so please keep ${amount} in your bank account. If you are short, we cover you for a ${Math.round(BRIDGE_FEE_RATE * 100)}% fee.`,
+      text: `Hi ${first}, please keep ${amount} in your bank account for the ${draw}, as your salary comes later, on the ${pay}, and if you are short we cover you for a ${Math.round(BRIDGE_FEE_RATE * 100)}% fee.`,
     };
   }
   return {
     when: `Sent on payday, the ${pay}`,
-    text: `Hi ${first}, it's salary day. Please keep ${amount} for the ${draw}.`,
+    text: `Hi ${first}, it's salary day, so please keep ${amount} for the ${draw}.`,
   };
 }
 
