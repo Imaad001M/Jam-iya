@@ -26,7 +26,6 @@ export type Profile = {
   monthlyIncome: number;
   paydayDay: number;
   creditScore: number | null;
-  walletBalance: number;
 };
 
 export type CircleStatus = "forming" | "active" | "complete";

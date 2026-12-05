@@ -15,18 +15,15 @@ export function SignUp() {
   const [name, setName] = useState("");
   const [income, setIncome] = useState("800");
   const [payday, setPayday] = useState("25");
-  const [wallet, setWallet] = useState("200");
   const [bureau, setBureau] = useState("good");
   const [tried, setTried] = useState(false);
 
   const incomeN = Number(income);
   const paydayN = Number(payday);
-  const walletN = Number(wallet);
   const errors = {
     name: name.trim() ? "" : "Please write your name",
     income: incomeN > 0 ? "" : "Please write your salary",
     payday: Number.isInteger(paydayN) && paydayN >= 1 && paydayN <= 30 ? "" : "Write a day from 1 to 30",
-    wallet: walletN >= 0 && wallet !== "" ? "" : "Write 0 or more",
   };
   const valid = Object.values(errors).every((e) => !e);
 
@@ -40,7 +37,7 @@ export function SignUp() {
     setTried(true);
     if (!valid) return;
     const score = BUREAU_RESULTS.find((b) => b.key === bureau)?.score ?? null;
-    finish({ name: name.trim(), monthlyIncome: incomeN, paydayDay: paydayN, creditScore: score, walletBalance: walletN });
+    finish({ name: name.trim(), monthlyIncome: incomeN, paydayDay: paydayN, creditScore: score });
   }
 
   const show = (field: keyof typeof errors) => (tried ? errors[field] : "");
@@ -95,11 +92,6 @@ export function SignUp() {
             <label htmlFor="su-payday">Payday (day of the month)</label>
             <input id="su-payday" className="input" inputMode="numeric" value={payday} onChange={(e) => setPayday(e.target.value)} aria-invalid={!!show("payday")} aria-describedby="su-payday-help" />
             <p id="su-payday-help" className="help" data-error={!!show("payday")}>{show("payday") || ""}</p>
-          </div>
-          <div className="field">
-            <label htmlFor="su-wallet">Money in your wallet now (OMR)</label>
-            <input id="su-wallet" className="input" inputMode="decimal" value={wallet} onChange={(e) => setWallet(e.target.value)} aria-invalid={!!show("wallet")} aria-describedby="su-wallet-help" />
-            <p id="su-wallet-help" className="help" data-error={!!show("wallet")}>{show("wallet") || ""}</p>
           </div>
           <div className="field">
             <label htmlFor="su-bureau">Credit score (demo)</label>

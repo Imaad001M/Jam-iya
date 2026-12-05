@@ -66,7 +66,7 @@ BRIDGE_FEE_RATE = 0.02       // 2% flat fee on bridge cover
 DRAW_DAY = 28                // collection and draw day
 ```
 
-**Entry check** (`checkEligibility(person, contribution, months)`) returns `{ allowed, reasons[] }`: credit below 500 blocked; thin-file not blocked ("Thin-file: assessed on verified salary"); monthly contribution above 40% of salary blocked with the exact numbers (the number of months does not change it); wallet must cover the deposit.
+**Entry check** (`checkEligibility(person, contribution)`) returns `{ allowed, reasons[] }`: credit below 500 blocked; thin-file not blocked ("Thin-file: assessed on verified salary"); monthly contribution above 40% of salary blocked with the exact numbers (the number of months does not change it). Nothing else blocks: each sign-up starts fresh (old demo cleared) with a wallet of one month's salary, which always covers the deposit (1.5 x 40% = 60% of salary).
 
 **Risk score** (`riskScore(member, contribution, received)`), 0 to 100 with factors: credit (>=700 +0, 500-699 +15, <500 +30, thin-file +20); contribution/income above 10% +10, above 15% +20; each late +5, each missed +15 (cap 40); payday after draw day +10; already received the pot while other factors are above 30 +10. Bands 0-29 green, 30-59 amber, 60-100 red.
 
@@ -77,7 +77,7 @@ DRAW_DAY = 28                // collection and draw day
 ## Demo script (must work in under 2 minutes)
 
 1. Landing, Sign up as Faisal (score 560, payday 30th).
-2. Join: OMR 50 (OMR 200 is blocked: its OMR 300 deposit is more than his wallet); pick 6 months.
+2. Join: OMR 50; pick 6 months. (To show the 40% block, sign up as Salim: OMR 200 is over his OMR 160 limit.)
 3. Confirm, tick, Join. Nicknames fill the seats; the circle starts.
 4. Fast-forward to payout: the reveal lands on who gets paid; Inbox gets a message.
 5. Tick "Short next payout", Fast-forward: we cover him, the group still gets the full amount, risk 25 low to 30 medium.

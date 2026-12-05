@@ -18,6 +18,7 @@ import {
   riskBand,
   riskScore,
   shortfall,
+  startingWallet,
 } from "./rules.ts";
 import type { Member } from "./types.ts";
 
@@ -79,10 +80,20 @@ test("thin-file is not blocked: assessed on salary", () => {
   assert.ok(e.reasons.some((r) => r.kind === "note" && /No credit score yet, so we checked your salary instead/.test(r.text)));
 });
 
-test("wallet must cover the deposit", () => {
-  const e = checkEligibility(member({ walletBalance: 70 }), 50);
-  assert.equal(e.allowed, false);
-  assert.match(firstBlock(e)!, /The deposit is OMR 75, but you have OMR 70/);
+test("only credit score and salary decide: the deposit never blocks", () => {
+  // Within the 40% limit, the deposit (1.5 x the monthly amount) is at most 60% of salary,
+  // so the starting wallet (1 month's salary) always covers it.
+  for (const income of [250, 400, 900]) {
+    const top = Math.floor(income * AFFORDABILITY_CAP);
+    assert.equal(checkEligibility(member({ monthlyIncome: income, walletBalance: 0 }), top).allowed, true);
+    assert.ok(depositFor(top) <= startingWallet(income));
+  }
+});
+
+test("Faisal can pick OMR 200: within his OMR 360 limit", async () => {
+  const { DEMO_PROFILES } = await import("./seed.ts");
+  const faisal = member(DEMO_PROFILES.find((p) => p.key === "faisal")!.profile);
+  assert.equal(checkEligibility(faisal, 200).allowed, true);
 });
 
 // Risk score ------------------------------------------------------------------

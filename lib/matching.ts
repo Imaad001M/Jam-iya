@@ -5,7 +5,7 @@
 // members never see each other's names.
 
 import { formatOMR, monthLabel, ordinalDay, roundOMR } from "./format.ts";
-import { DRAW_DAY, checkEligibility, depositFor, minIncomeFor, potValue } from "./rules.ts";
+import { DRAW_DAY, checkEligibility, depositFor, minIncomeFor, potValue, startingWallet } from "./rules.ts";
 import { pick, rng } from "./random.ts";
 import type { Circle, DemoState, Member, Profile } from "./types.ts";
 
@@ -29,7 +29,7 @@ export function you(state: DemoState): Member | null {
   return state.members.find((m) => m.isYou) ?? null;
 }
 
-/** Sign up (simulated): create or replace the user's profile. */
+/** Sign up (simulated): create or replace the user's profile, with a fresh wallet and no payment history. */
 export function signUp(state: DemoState, profile: Profile): DemoState {
   const existing = you(state);
   const member: Member = {
@@ -39,8 +39,8 @@ export function signUp(state: DemoState, profile: Profile): DemoState {
     monthlyIncome: profile.monthlyIncome,
     paydayDay: profile.paydayDay,
     creditScore: profile.creditScore,
-    walletBalance: profile.walletBalance,
-    history: existing?.history ?? { onTime: 0, late: 0, missed: 0 },
+    walletBalance: startingWallet(profile.monthlyIncome),
+    history: { onTime: 0, late: 0, missed: 0 },
   };
   const members = existing ? state.members.map((m) => (m.isYou ? member : m)) : [...state.members, member];
   return { ...state, members };

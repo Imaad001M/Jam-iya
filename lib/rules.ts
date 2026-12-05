@@ -12,6 +12,7 @@ export const PERIOD_OPTIONS = [3, 6, 9, 12]; // months; also the number of membe
 export const AFFORDABILITY_CAP = 0.4; // the monthly contribution must be <= 40% of monthly salary
 export const MIN_CREDIT_SCORE = 500; // below this: cannot join
 export const DEPOSIT_MONTHS = 1.5; // deposit = 1.5 months of contribution, held for the whole circle
+export const STARTING_WALLET_MONTHS = 1; // at sign-up the wallet holds 1 month's salary
 export const BRIDGE_FEE_RATE = 0.02; // 2% flat fee on cover from the bridge fund
 export const DRAW_DAY = 28; // contributions collected and the draw held on the 28th
 export const DAYS_IN_MONTH = 30; // simulated calendar
@@ -53,6 +54,14 @@ export function depositFor(contribution: number): number {
   return roundOMR(contribution * DEPOSIT_MONTHS);
 }
 
+/**
+ * The wallet a new sign-up starts with: one month's salary. Anyone within the
+ * 40% limit can always pay the deposit from it (1.5 x 40% = 60% of salary).
+ */
+export function startingWallet(monthlyIncome: number): number {
+  return roundOMR(monthlyIncome * STARTING_WALLET_MONTHS);
+}
+
 /** The smallest salary that passes the affordability cap for a monthly contribution. */
 export function minIncomeFor(contribution: number): number {
   return roundOMR(contribution / AFFORDABILITY_CAP);
@@ -66,13 +75,13 @@ export function riskBand(score: number): RiskBand {
 
 // --- Entry check ------------------------------------------------------------
 
-type Applicant = Pick<Member, "monthlyIncome" | "creditScore" | "walletBalance" | "history">;
+type Applicant = Pick<Member, "monthlyIncome" | "creditScore">;
 
 /**
- * Can this person join a circle of `contribution` a month for `months` months?
+ * Can this person join a circle of `contribution` a month? Two checks only:
  *   1. credit score at or above the minimum (thin-file: assessed on salary instead)
  *   2. the monthly contribution at most 40% of verified monthly salary
- *   3. wallet covers the 1.5-month deposit
+ * The deposit never blocks: the starting wallet (1 month's salary) always covers it.
  */
 export function checkEligibility(person: Applicant, contribution: number): Eligibility {
   const reasons: EligibilityReason[] = [];
@@ -103,17 +112,6 @@ export function checkEligibility(person: Applicant, contribution: number): Eligi
       kind: "pass",
       text: `Within your limit of ${formatOMR(limit)} a month (${formatPercent(AFFORDABILITY_CAP)} of your salary)`,
     });
-  }
-
-  const deposit = depositFor(contribution);
-  if (person.walletBalance < deposit) {
-    allowed = false;
-    reasons.push({
-      kind: "block",
-      text: `The deposit is ${formatOMR(deposit)}, but you have ${formatOMR(person.walletBalance)}`,
-    });
-  } else {
-    reasons.push({ kind: "pass", text: `You have enough for the ${formatOMR(deposit)} deposit` });
   }
 
   return { allowed, reasons };

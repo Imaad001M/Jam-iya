@@ -80,8 +80,9 @@ export function updateDemo(update: (current: DemoState) => DemoState) {
 
 // --- Actions --------------------------------------------------------------------
 
+/** Sign up: a fresh start. No circles, no inbox, a new wallet; the old demo is cleared. */
 export function signUpUser(profile: Profile) {
-  updateDemo((s) => signUp(s, profile));
+  updateDemo(() => signUp(createSeed(), profile));
 }
 
 /** Accept a summary. Returns the new circle's id, or null if the user may not join. */

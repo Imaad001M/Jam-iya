@@ -27,32 +27,32 @@ export const DEMO_PROFILES: { key: string; label: string; profile: Profile; show
     key: "maryam",
     label: "Maryam",
     shows: "Good score",
-    profile: { name: "Maryam Al Lawati", monthlyIncome: 1400, paydayDay: 25, creditScore: 720, walletBalance: 400 },
+    profile: { name: "Maryam Al Lawati", monthlyIncome: 1400, paydayDay: 25, creditScore: 720 },
   },
   {
     key: "faisal",
     label: "Faisal",
     shows: "OK score, paid late in the month",
-    profile: { name: "Faisal Al Harthy", monthlyIncome: 900, paydayDay: 30, creditScore: 560, walletBalance: 150 },
+    profile: { name: "Faisal Al Harthy", monthlyIncome: 900, paydayDay: 30, creditScore: 560 },
   },
   {
     key: "priya",
     label: "Priya",
     shows: "No credit score yet",
-    profile: { name: "Priya Nair", monthlyIncome: 700, paydayDay: 26, creditScore: null, walletBalance: 120 },
+    profile: { name: "Priya Nair", monthlyIncome: 700, paydayDay: 26, creditScore: null },
   },
   {
     key: "fatma",
     label: "Fatma",
     shows: "Score too low to join",
-    profile: { name: "Fatma Al Kindi", monthlyIncome: 620, paydayDay: 25, creditScore: 480, walletBalance: 90 },
+    profile: { name: "Fatma Al Kindi", monthlyIncome: 620, paydayDay: 25, creditScore: 480 },
   },
   {
-    // Shows the 40% limit: OMR 200 a month is over his OMR 160. His wallet covers that deposit, so the limit is the only block.
+    // Shows the 40% limit: OMR 200 a month is over his OMR 160.
     key: "salim",
     label: "Salim",
     shows: "Lower salary, limit OMR 160 a month",
-    profile: { name: "Salim Al Balushi", monthlyIncome: 400, paydayDay: 27, creditScore: 650, walletBalance: 350 },
+    profile: { name: "Salim Al Balushi", monthlyIncome: 400, paydayDay: 27, creditScore: 650 },
   },
   {
     // The riskiest start possible: no score (+20), paid after the 28th (+10), and at OMR 100 a month,
@@ -60,7 +60,7 @@ export const DEMO_PROFILES: { key: string; label: string; profile: Profile; show
     key: "khalid",
     label: "Khalid",
     shows: "No credit score, paid on the 29th",
-    profile: { name: "Khalid Al Siyabi", monthlyIncome: 600, paydayDay: 29, creditScore: null, walletBalance: 300 },
+    profile: { name: "Khalid Al Siyabi", monthlyIncome: 600, paydayDay: 29, creditScore: null },
   },
 ];
 
