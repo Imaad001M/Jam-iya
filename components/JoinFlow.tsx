@@ -59,6 +59,14 @@ export function JoinFlow() {
       setError("You can't join this one. See why above.");
       return;
     }
+    // Next.js keeps this page mounted (hidden) after we leave it, so start the
+    // form over: the next visit to Join, e.g. "Start a new circle", begins at Amount.
+    setStep(0);
+    setAmount(null);
+    setMonths(null);
+    setAgreedMonthly(false);
+    setAgreedDeposit(false);
+    setError("");
     router.push(`/circles/${id}`);
   }
 
