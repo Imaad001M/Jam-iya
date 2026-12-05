@@ -172,9 +172,6 @@ export function HowItWorks({ amount, months }: { amount: number; months: number 
           );
         })}
 
-        {/* The payout figure, drawn above the coins so it stays readable */}
-        <text className="hiw-pot-label" x={CX} y={CY + 4} textAnchor="middle">{formatOMR(pot)}</text>
-
         {/* The payout: one big coin from the middle to this month's person */}
         {(() => {
           const going = winner !== null;
@@ -190,6 +187,9 @@ export function HowItWorks({ amount, months }: { amount: number; months: number 
             />
           );
         })()}
+
+        {/* The payout figure, drawn last so no coin ever covers it */}
+        <text className="hiw-pot-label" x={CX} y={CY + 4} textAnchor="middle">{formatOMR(pot)}</text>
       </svg>
 
       {reduced ? (
