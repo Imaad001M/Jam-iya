@@ -15,24 +15,28 @@
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --color-error: oklch(50% 0.19 25);
-  --color-success: oklch(47% 0.11 155);
-  --color-paper: oklch(95% 0.027 234); /* #DEF2FE, the page */
-  --color-paper-2: oklch(91.5% 0.03 238); /* tinted well */
-  --color-paper-3: oklch(87.5% 0.035 242); /* deeper well, tracks */
-  --color-ink: oklch(24% 0.035 258); /* slate-navy, headings and body */
-  --color-ink-2: oklch(36% 0.045 258);
-  --color-muted: oklch(48% 0.05 258); /* readable muted text, 5.6:1 */
-  --color-rule: oklch(82% 0.035 248); /* hairlines */
-  --color-slate: oklch(56.8% 0.052 258.3); /* #647896: icons, strong rules, non-text marks */
-  --color-accent: oklch(74.3% 0.078 256.6); /* #8CAEDD: primary fill, selection, chart series */
-  --color-accent-ink: oklch(24% 0.035 258); /* text on the accent, 7.2:1 */
-  --color-focus: oklch(48% 0.15 256);
+  --color-success: #1D6651; /* Jade */
+  --color-paper: #F3EBDD; /* Warm Ivory, the page */
+  --color-paper-2: #EBE1CF; /* tinted well */
+  --color-paper-3: #E1D5BE; /* deeper well, tracks */
+  --color-ink: #242B27; /* Charcoal: headings and body */
+  --color-ink-2: #36403B;
+  --color-muted: #5B6560; /* readable muted text */
+  --color-rule: #D8CCB5; /* hairlines */
+  --color-slate: #4F6A60; /* a greyed jade: icons, strong rules, non-text marks */
+  --color-accent: #1D6651; /* Jade: primary fill, selection, paid seats */
+  --color-accent-ink: #F3EBDD; /* ivory text on jade */
+  --color-focus: #1D6651;
   --color-alert: oklch(67.7% 0.211 24.7); /* #FF5151: risk and blocks only, never chrome */
-  --color-alert-ink: oklch(24% 0.035 258); /* text on the alert fill, 5.1:1 */
-  --color-watch: oklch(50% 0.11 65); /* amber band text */
-  --color-maroon: oklch(36% 0.11 15); /* about #6E1F2A: you, your seat, the winner, the countdown. A hint, never a large fill */
-  --color-maroon-ink: oklch(95% 0.027 234); /* paper text on a maroon fill, 10:1 */
-  --color-maroon-wash: oklch(91% 0.03 15); /* a faint maroon well for your own row */
+  --color-alert-ink: #242B27; /* text on the alert fill */
+  --color-watch: #A4501C; /* burnt orange: the medium risk band, kept apart from gold */
+  --color-maroon: #7D5F25; /* Omani Gold, deepened to read as text: you, your seat, the countdown */
+  --color-maroon-ink: #F3EBDD; /* ivory text on a gold fill */
+  --color-maroon-wash: #EEDDB8; /* a faint gold well for your own row */
+  --color-gold: #C6A15B; /* Omani Gold itself: small marks on the emerald bar only */
+  --color-bar: #123C32; /* Deep Emerald: the top bar */
+  --color-bar-2: #1D6651; /* Jade: a link's well on the bar */
+  --color-bar-ink: #F3EBDD; /* ivory text on the bar */
   --color-safe: var(--color-success); /* green band text */
   --font-display: var(--font-source-serif), Georgia, ui-serif, serif;
   --font-body: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
@@ -41,8 +45,8 @@
   --radius-card: 12px;
   --radius-control: 8px;
   --radius-pill: 999px;
-  --shadow-card: 0 0 0 1px oklch(30% 0.03 258 / 0.08);
-  --shadow-raised: 0 0 0 1px oklch(30% 0.03 258 / 0.08), 0 1px 2px oklch(20% 0.03 258 / 0.08); /* floating panels */
+  --shadow-card: 0 0 0 1px oklch(30% 0.02 160 / 0.08);
+  --shadow-raised: 0 0 0 1px oklch(30% 0.02 160 / 0.08), 0 1px 2px oklch(20% 0.02 160 / 0.08); /* floating panels */
   --tracking-display: -0.015em;
 }
 :root {

@@ -40,7 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${publicSans.variable} ${sourceSerif.variable} ${notoNaskh.variable}`}>
       <body className="flex min-h-dvh flex-col">
-        <header className="border-b border-rule">
+        <header className="topbar">
           <nav
             aria-label="Main"
             className="container flex h-16 items-center justify-between gap-4"

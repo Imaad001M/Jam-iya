@@ -1,7 +1,7 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand (user palette 8CAEDD, FF5151, DEF2FE, 647896)
- * paper: oklch(95% 0.027 234) · accent: oklch(74.3% 0.078 256.6) · display: Source Serif 4 · body: Public Sans
- * nav: top bar, wordmark and four destinations · signature: the seat ring, one seat per member, yours in maroon, the latest winner in ink · states: empty, matching, running, complete
- * axes: light/roman-serif/cool · posture: full palette (field #DEF2FE, signal #8CAEDD, seal #FF5151 for risk only, slate #647896 for marks, maroon hint for you) · contrast: pass · v2.0.0 */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand (user palette 123C32, 1D6651, C6A15B, F3EBDD, 242B27; FF5151 for risk)
+ * paper: #F3EBDD · accent: #1D6651 · bar: #123C32 · display: Source Serif 4 · body: Public Sans
+ * nav: top bar, wordmark and four destinations · signature: the seat ring, one seat per member, yours in gold, the latest winner in ink · states: empty, matching, running, complete
+ * axes: light/roman-serif/warm · posture: full palette (field #F3EBDD, emerald bar #123C32, signal #1D6651, seal #FF5151 for risk only, gold #C6A15B hint for you) · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H3 E4 S4 R4 V4 · weakest: H, the landing has no product picture; the ring carries it */
 @import "tailwindcss";
 @import "./tokens.css";
@@ -27,7 +27,7 @@
   letter-spacing: var(--tracking-display);
 }
 
-/* Controls: one primary fill (the user's #8CAEDD with ink text), one quiet secondary. */
+/* Controls: one primary fill (jade #1D6651 with ivory text), one quiet secondary. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -73,6 +73,17 @@
 .count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding-inline: var(--space-2xs); border-radius: var(--radius-pill); background: var(--color-maroon); color: var(--color-maroon-ink); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 
 .wordmark { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-lg); letter-spacing: var(--tracking-display); color: var(--color-ink); text-decoration: none; }
+
+/* The top bar: Deep Emerald with ivory text; the current page sits in a jade well with a gold line. */
+.topbar { background: var(--color-bar); color: var(--color-bar-ink); }
+.topbar .wordmark { color: var(--color-bar-ink); }
+.topbar .nav-link { color: var(--color-bar-ink); }
+.topbar .nav-link:hover { color: var(--color-bar-ink); background: var(--color-bar-2); }
+.topbar .nav-link[aria-current="page"] { color: var(--color-bar-ink); background: var(--color-bar-2); box-shadow: inset 0 -2px 0 var(--color-gold); }
+.topbar .nav-link:focus-visible { outline-color: var(--color-bar-ink); }
+.topbar .count { background: var(--color-gold); color: var(--color-ink); }
+.topbar .ring-seat { stroke: var(--color-bar-ink); fill: var(--color-bar-ink); }
+.topbar .ring-seat[data-you] { stroke: var(--color-gold); fill: var(--color-gold); }
 
 /* The signature ring: one seat per member. Yours is maroon; the latest winner is ink. */
 .ring-seat { fill: var(--color-paper); stroke: var(--color-slate); transition: fill var(--dur-short) var(--ease-out), stroke var(--dur-short) var(--ease-out); }

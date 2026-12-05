@@ -21,7 +21,7 @@ Jam'iya makes the bank the trusted holder of the pot, and it is open to anyone (
 - Smart nudges timed to each member's payday.
 - Bridge cover: if a member is short on draw day, the bridge fund covers the gap so the circle never breaks, repaid on their payday with a 2% fee. This is bank revenue. Being short counts as one late payment.
 - Bank wins: deposits, bridge fees, and behavioural data that builds a path to credit for thin-file customers (people with little or no credit history).
-- Accent: hints of maroon (`--color-maroon`) for you, your seat, the countdown and the deposit. Red #FF5151 stays for risk and blocks only.
+- Accent: hints of Omani Gold (`--color-maroon`, the token kept its name) for you, your seat, the countdown and the deposit. Red #FF5151 stays for risk and blocks only.
 
 Pilot ask for the pitch: a small trial with one employer's staff (shared payday, verifiable salaries).
 
@@ -42,7 +42,7 @@ Pilot ask for the pitch: a small trial with one employer's staff (shared payday,
 - Business logic in plain TypeScript in `lib/` (pure functions, easy to test)
 - Charts: Recharts only if needed
 - Optional LLM: Anthropic API via one server route `app/api/explain/route.ts`
-- UI: follow `DESIGN.md`, the locked design system (palette #DEF2FE / #8CAEDD / #FF5151 / #647896, tokens in `app/tokens.css`, type, controls). It replaces any earlier colour guidance here. Red (#FF5151) is for risk and blocks only. Light theme, generous spacing, large readable numbers. Currency format: `OMR 50` (no decimals for whole amounts; fees keep their baisa, e.g. `OMR 0.6`)
+- UI: follow `DESIGN.md`, the locked design system (palette Deep Emerald #123C32 / Jade #1D6651 / Omani Gold #C6A15B / Warm Ivory #F3EBDD / Charcoal #242B27, red #FF5151 for risk only; tokens in `app/tokens.css`, type, controls). It replaces any earlier colour guidance here. Red (#FF5151) is for risk and blocks only. Light theme, generous spacing, large readable numbers. Currency format: `OMR 50` (no decimals for whole amounts; fees keep their baisa, e.g. `OMR 0.6`)
 
 ## Data model (`lib/types.ts`)
 
@@ -113,6 +113,6 @@ Prompt the model to use ONLY the facts provided and never invent numbers. If the
 9. LLM explain route with fallback, then wire into member view.
 10. Polish: spacing, mobile layout, empty states, consistent number formatting, a quick end-to-end run of the demo script. Fix anything that breaks the 2-minute demo.
 
-Steps 1 to 10 are done, and the app has since been generalized (open sign-up, amount and period, matching, random draw, deposit, maroon accent).
+Steps 1 to 10 are done, and the app has since been generalized (open sign-up, amount and period, matching, random draw, deposit, gold accent, emerald and ivory palette).
 
 After each step: tell me what changed, how to run it, and what to check in the browser. Then commit.
