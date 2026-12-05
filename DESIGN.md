@@ -32,7 +32,7 @@ The user's palette: Deep Emerald #123C32, Jade #1D6651, Omani Gold #C6A15B, Warm
 | `--color-maroon-wash` | #EEDDB8 | your own row in a member list |
 | `--color-alert` | #FF5151 | risk band red, blocks, missed payments. Fill only, ink text on it. Never chrome or buttons |
 | `--color-error` | oklch(50% 0.19 25) | red as text ("Blocked: ...") |
-| `--color-safe` / `--color-watch` | jade / burnt orange #A4501C text | risk bands 0-29 / 30-59. Medium is burnt orange so it is never mistaken for your gold |
+| `--color-safe` / `--color-watch` | jade / clear orange #C2410C text | risk bands 0-29 / 30-59. Medium is a clear orange so it is never mistaken for your gold |
 | `--color-focus` | #1D6651 | focus ring |
 
 Risk is never colour alone: every chip carries its band word and score.

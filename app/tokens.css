@@ -29,7 +29,7 @@
   --color-focus: #1D6651;
   --color-alert: oklch(67.7% 0.211 24.7); /* #FF5151: risk and blocks only, never chrome */
   --color-alert-ink: #242B27; /* text on the alert fill */
-  --color-watch: #A4501C; /* burnt orange: the medium risk band, kept apart from gold */
+  --color-watch: #C2410C; /* clear orange: the medium risk band, kept apart from gold and red */
   --color-maroon: #7D5F25; /* Omani Gold, deepened to read as text: you, your seat, the countdown */
   --color-maroon-ink: #F3EBDD; /* ivory text on a gold fill */
   --color-maroon-wash: #EEDDB8; /* a faint gold well for your own row */
