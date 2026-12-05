@@ -38,8 +38,8 @@
   --color-bar-2: #1D6651; /* Jade: a link's well on the bar */
   --color-bar-ink: #F3EBDD; /* ivory text on the bar */
   --color-safe: var(--color-success); /* green band text */
-  --font-display: var(--font-source-serif), Georgia, ui-serif, serif;
-  --font-body: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, ui-serif, serif;
+  --font-body: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --font-outlier: var(--font-body);
   --font-arabic: var(--font-noto-naskh), "Geeza Pro", "Noto Naskh Arabic", serif;
   --radius-card: 12px;

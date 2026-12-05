@@ -1,24 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Noto_Naskh_Arabic, Public_Sans, Source_Serif_4 } from "next/font/google";
+import { Figtree, Fraunces, Noto_Naskh_Arabic } from "next/font/google";
 import { DemoPanel } from "@/components/DemoPanel";
 import { NavLinks, NavList } from "@/components/NavLinks";
 import { Ring } from "@/components/Ring";
 import "./globals.css";
 
-// Body face: Public Sans. Display and large figures: Source Serif 4.
-const publicSans = Public_Sans({
-  variable: "--font-public-sans",
+// Body face: Figtree. Display and large figures: Fraunces.
+const figtree = Figtree({
+  variable: "--font-figtree",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   display: "swap",
 });
 
-const sourceSerif = Source_Serif_4({
-  variable: "--font-source-serif",
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
-  weight: ["600"],
+  axes: ["opsz"], // variable weight and optical size: headlines get the display cut
   display: "swap",
 });
 
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${publicSans.variable} ${sourceSerif.variable} ${notoNaskh.variable}`}>
+    <html lang="en" className={`${figtree.variable} ${fraunces.variable} ${notoNaskh.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <header className="topbar">
           <nav
