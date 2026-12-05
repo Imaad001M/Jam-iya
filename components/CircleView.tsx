@@ -125,10 +125,7 @@ function Running({ state, circle, me }: { state: DemoState; circle: Circle; me: 
                 <span className="figure">{daysBetween(state.clock, next.date)}</span>
                 <span>{daysBetween(state.clock, next.date) === 1 ? "day" : "days"}</span>
               </p>
-              <p className="text-muted">
-                On the {dateLabel(next.date)}. 1 of the {circle.months - circle.winners.length} people not paid yet is
-                picked at random.
-              </p>
+              <p className="text-muted">On the {dateLabel(next.date)}.</p>
             </div>
             <DrawTrack circle={circle} />
           </div>
