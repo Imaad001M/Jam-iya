@@ -16,14 +16,10 @@ export function safeFirstName(name: string | null): string {
 
 const firstName = (m: Member) => safeFirstName(m.name);
 
-/** One sentence explaining a risk score from its factors. */
+/** One short sentence naming a risk score and its band. The reasons are under "How we worked it out". */
 export function riskExplanation(member: Member, risk: Risk): string {
   const who = member.isYou ? "Your" : `${firstName(member)}'s`;
-  const drivers = risk.factors.filter((f) => f.points > 0).sort((a, b) => b.points - a.points);
-  const start = `${who} risk score is ${risk.score} out of 100, which is ${bandWord[risk.band]}`;
-  if (drivers.length === 0) return `${start}, as nothing adds to it.`;
-  // Every reason that adds points, so the sum is visible: "credit score +15, payday +10, past payments +5".
-  return `${start}: ${drivers.map((f) => `${f.label.toLowerCase()} +${f.points}`).join(", ")}.`;
+  return `${who} risk score is ${risk.score} out of 100, which is ${bandWord[risk.band]}.`;
 }
 
 export type Nudge = { when: string; text: string };
