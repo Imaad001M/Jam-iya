@@ -51,3 +51,16 @@ The AI text is only shown if it arrives within 4 seconds and every number in it 
 - `lib/bank.ts`: the bank's figures and the reason for every at-risk flag (not shown in the app)
 - `lib/explain.ts`, `app/api/explain/route.ts`: the optional AI layer and its guard rails
 - `DESIGN.md`: the design system
+
+## Before a real pilot: move the rules to the bank's server
+
+In this demo everything runs in the browser and is saved in localStorage, so anyone can edit their own salary, circles or draws. That is fine for a demo and not for real money. For a pilot:
+
+1. **Run the rules on the server.** `lib/rules.ts`, `lib/matching.ts` and `lib/simulate.ts` are plain functions with no browser code, so they can move to server routes as they are. The browser only sends requests ("join OMR 50 for 6 months", "I agree") and shows what the server returns. The server checks the entry rules again on every request, including the 40% limit across all circles.
+2. **Keep the state in the bank's database**, not in the browser: members, circles, payments, deposits, covers and draws, with a log of every change.
+3. **Use real data sources.** Sign-in through the bank's own login, salary from the member's account or employer payroll, the score from the credit bureau. Each one replaces a simulated piece in `lib/seed.ts`.
+4. **Run the draw on the server.** Pick the seed on the server, save it before the draw, and show the draw code afterwards, so anyone can re-run the draw and get the same winner.
+5. **Move money through the bank's payment system**: the deposit, the monthly collection on the 28th, the payout, the cover and its repayment.
+6. **Protect the AI route.** Allow it only for signed-in members, and keep the rate limit in a shared store (it is in memory today, one per server).
+
+The pilot with one employer's staff fits this well: one payday and salaries the employer can confirm.

@@ -78,3 +78,12 @@ test("you cannot join circles that together go over the 40% cap", async () => {
   assert.equal(joinCircle(first.state, 200, 12).circleId, null); // 400 > 360
   assert.ok(joinCircle(first.state, 100, 6).circleId); // 300 <= 360
 });
+
+test("only the offered amounts and periods can be joined", () => {
+  const s = signUp(createSeed(), maryam);
+  assert.equal(joinCircle(s, 7, 6).circleId, null); // OMR 7 is not an option
+  assert.equal(joinCircle(s, 50, 1000).circleId, null); // 1,000 months is not an option
+  assert.equal(joinCircle(s, 50, 0).circleId, null);
+  assert.equal(joinCircle(s, Number.NaN, 6).circleId, null);
+  assert.ok(joinCircle(s, 50, 6).circleId);
+});

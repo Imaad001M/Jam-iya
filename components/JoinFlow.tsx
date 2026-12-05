@@ -24,7 +24,7 @@ import { joinNewCircle, useDemo, useHydrated } from "@/lib/store";
 
 const STEPS = ["Amount", "Duration", "Confirm"];
 
-export function JoinFlow() {
+export function JoinFlow({ aiOn = false }: { aiOn?: boolean }) {
   const state = useDemo();
   const hydrated = useHydrated();
   const router = useRouter();
@@ -209,6 +209,14 @@ export function JoinFlow() {
               </span>
             </label>
           </fieldset>
+
+          {aiOn ? (
+            <p className="text-sm text-muted">
+              Some tips on your circle page are written by AI (Claude, made by Anthropic). For this, we send Anthropic
+              your first name, credit score, payday, past payments, this circle&apos;s amount and what share of your
+              salary it is, and whether we covered you. Never your full name.
+            </p>
+          ) : null}
 
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" className="btn btn-secondary" onClick={() => setStep(1)}>Back</button>

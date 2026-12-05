@@ -5,7 +5,7 @@
 // members never see each other's names.
 
 import { formatOMR, monthLabel, ordinalDay } from "./format.ts";
-import { DRAW_DAY, checkEligibility, depositFor, minIncomeFor, potValue } from "./rules.ts";
+import { AMOUNT_OPTIONS, DRAW_DAY, PERIOD_OPTIONS, checkEligibility, depositFor, minIncomeFor, potValue } from "./rules.ts";
 import { pick, rng } from "./random.ts";
 import type { Circle, DemoState, Member, Profile } from "./types.ts";
 
@@ -59,10 +59,6 @@ function aliasFor(circle: Circle, index: number): string {
   return pick(free, next);
 }
 
-/**
- * Accept a summary: the user joins a new circle of this amount and period.
- * Returns the state unchanged (and no id) if the user is not signed up or not eligible.
- */
 /** What a member already pays each month across their circles that are still running (forming or active). */
 export function monthlyCommitment(state: DemoState, memberId: string): number {
   return state.circles
@@ -70,7 +66,13 @@ export function monthlyCommitment(state: DemoState, memberId: string): number {
     .reduce((sum, c) => sum + c.contribution, 0);
 }
 
+/**
+ * Accept a summary: the user joins a new circle of this amount and period.
+ * Returns the state unchanged (and no id) if the amount or period is not one of
+ * the offered options, the user is not signed up, or the user is not eligible.
+ */
 export function joinCircle(state: DemoState, contribution: number, months: number): { state: DemoState; circleId: string | null } {
+  if (!AMOUNT_OPTIONS.includes(contribution) || !PERIOD_OPTIONS.includes(months)) return { state, circleId: null };
   const me = you(state);
   if (!me || !checkEligibility(me, contribution, monthlyCommitment(state, me.id)).allowed) return { state, circleId: null };
   const id = nextCircleId(state);
