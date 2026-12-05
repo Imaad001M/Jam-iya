@@ -105,12 +105,13 @@
   gap: var(--space-md);
   max-width: calc(100% - 2 * var(--space-md));
   padding: var(--space-sm) var(--space-md);
+  padding-top: var(--space-md); /* room under the Demo badge */
   border-radius: var(--radius-card);
   background: var(--color-paper);
   box-shadow: var(--shadow-raised);
 }
 /* The gold "Demo" badge on the panel's top edge: these controls are for presenting, not part of the app. */
-.demo-badge { position: absolute; top: 0; left: var(--space-md); transform: translateY(-50%); padding: var(--space-3xs) var(--space-sm); border-radius: 999px; background: var(--color-gold); color: var(--color-ink); font-size: var(--text-xs); font-weight: 600; line-height: 1.4; pointer-events: none; }
+.demo-badge { position: absolute; top: 0; left: var(--space-md); transform: translateY(-50%); padding: var(--space-2xs) var(--space-md); border-radius: 999px; background: var(--color-gold); color: var(--color-ink); font-size: var(--text-md); font-weight: 600; line-height: 1.4; pointer-events: none; }
 .demo-panel-status { position: absolute; bottom: calc(100% + var(--space-xs)); right: 0; width: max-content; max-width: min(26rem, calc(100vw - 2 * var(--space-md))); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-card); background: var(--color-paper); box-shadow: var(--shadow-raised); color: var(--color-ink); }
 .demo-panel-status:empty { display: none; }
 
@@ -211,7 +212,7 @@ fieldset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 
 /* Phones: the demo panel docks as one row on the bottom edge, so it never sits on top of a reason. */
 @media (max-width: 40rem) {
-  .demo-panel { left: 0; right: 0; bottom: 0; max-width: none; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2xs) var(--space-sm); border-radius: 0; padding-top: var(--space-xs); padding-bottom: calc(var(--space-xs) + env(safe-area-inset-bottom)); }
+  .demo-panel { left: 0; right: 0; bottom: 0; max-width: none; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2xs) var(--space-sm); border-radius: 0; padding-top: var(--space-md); padding-bottom: calc(var(--space-xs) + env(safe-area-inset-bottom)); }
   .demo-panel > div:first-of-type { flex-direction: row; align-items: baseline; gap: var(--space-xs); width: 100%; }
   .demo-panel > div:first-of-type .figure { font-size: var(--text-md); }
   .demo-panel .btn { padding-inline: var(--space-sm); }
