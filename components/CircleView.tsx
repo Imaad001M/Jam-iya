@@ -14,7 +14,7 @@ import { Ring, SeatKey } from "@/components/Ring";
 import { circleSeats } from "@/components/view";
 import { circleTitle, dateLabel, formatOMR, formatPercent } from "@/lib/format";
 import { YOU_ID } from "@/lib/matching";
-import { nextPayday, nudgeMessage } from "@/lib/nudge";
+import { nextPayday, nudgeMessage, reminderNeeded } from "@/lib/nudge";
 import { BRIDGE_FEE_RATE, DRAW_DAY, RISK_RULES, depositFor, potValue, riskInCircle } from "@/lib/rules";
 import { daysBetween, drawCode, nextDraw } from "@/lib/simulate";
 import { matchOne, useDemo, useHydrated } from "@/lib/store";
@@ -370,7 +370,7 @@ function YourPosition({
         </div>
       </div>
 
-      {running ? (
+      {running && reminderNeeded(me, activeAdvance) ? (
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
             <h3>Your reminder</h3>

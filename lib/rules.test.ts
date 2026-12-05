@@ -156,3 +156,12 @@ test("Khalid (no score, paid on the 29th) starts at risk 50 at OMR 100 a month",
   assert.equal(risk.score, 50);
   assert.equal(risk.band, "amber");
 });
+
+test("the reminder shows only when there is something to do", async () => {
+  const { reminderNeeded } = await import("./nudge.ts");
+  const cover = { memberId: "m", circleId: "c", month: 1, amount: 30, fee: 0.6, repayOn: 25, repayMonth: 1, status: "active" as const };
+  assert.equal(reminderNeeded(member({ paydayDay: 25 }), null), false); // paid before the 28th
+  assert.equal(reminderNeeded(member({ paydayDay: 30 }), null), true); // paid after the 28th: keep it aside
+  assert.equal(reminderNeeded(member({ paydayDay: 25 }), cover), true); // covered money about to come out
+  assert.equal(reminderNeeded(member({ paydayDay: 25 }), { ...cover, status: "repaid" }), false);
+});

@@ -22,6 +22,15 @@ export function riskExplanation(member: Member, risk: Risk): string {
 export type Nudge = { when: string; text: string };
 
 /**
+ * A reminder is shown only when there is something to do: money we covered is
+ * about to come out of the account, or the salary lands after the 28th, so the
+ * member has to keep the amount aside. Paid before the 28th: nothing to do.
+ */
+export function reminderNeeded(member: Member, advance: BridgeAdvance | null): boolean {
+  return advance?.status === "active" || member.paydayDay > DRAW_DAY;
+}
+
+/**
  * A short, friendly message timed to the member's payday, in one sentence.
  * Salary before draw day: send on payday. After: send two days before draw day,
  * while there is still time to set the money aside.
