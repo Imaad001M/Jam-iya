@@ -73,7 +73,7 @@ function buildFrames(n: number, amount: number, pot: number, deposit: number, or
         ? `Your turn. You get ${formatOMR(pot)}.`
         : fast
           ? "Every month, a new person gets paid."
-          : `1 person, picked at random, gets ${formatOMR(pot)}.`,
+          : `1 person gets ${formatOMR(pot)}.`,
     });
   }
   frames.push({ kind: "end", ms: 3200, caption: `Everyone got a turn. Your ${formatOMR(deposit)} deposit comes back.` });
@@ -196,7 +196,7 @@ export function HowItWorks({ amount, months }: { amount: number; months: number 
         <ol className="hiw-steps">
           <li>We find {n} people who chose the same. They only see your nickname.</li>
           <li>On the {ordinalDay(DRAW_DAY)}, everyone pays {formatOMR(amount)}.</li>
-          <li>1 person, picked at random, gets {formatOMR(pot)}. Every month, a new person.</li>
+          <li>1 person gets {formatOMR(pot)}. Every month, a new person.</li>
           <li>Short one month? We pay for you, for a {formatPercent(BRIDGE_FEE_RATE)} fee.</li>
           <li>Everyone gets a turn. Your {formatOMR(deposit)} deposit comes back.</li>
         </ol>
@@ -210,8 +210,8 @@ export function HowItWorks({ amount, months }: { amount: number; months: number 
       {/* The whole story at once, for screen readers */}
       {reduced ? null : (
         <p className="visually-hidden">
-          We find {n} people. On the {ordinalDay(DRAW_DAY)} of each month everyone pays {formatOMR(amount)}, and 1 person,
-          picked at random, gets {formatOMR(pot)}. If you are short one month, we pay for you, for a {formatPercent(BRIDGE_FEE_RATE)} fee. Everyone gets a turn, and
+          We find {n} people. On the {ordinalDay(DRAW_DAY)} of each month everyone pays {formatOMR(amount)}, and 1 person
+          gets {formatOMR(pot)}. If you are short one month, we pay for you, for a {formatPercent(BRIDGE_FEE_RATE)} fee. Everyone gets a turn, and
           your {formatOMR(deposit)} deposit comes back at the end.
         </p>
       )}
