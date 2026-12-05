@@ -332,11 +332,8 @@ function YourPosition({
           <dd className="figure text-xl text-maroon">{formatOMR(depositFor(circle.contribution))}</dd>
           <dd className="text-sm text-muted">{depositHeld ? "Back to you at the end" : "Given back"}</dd>
         </div>
-        <div>
-          <dt>Next payday</dt>
-          <dd className="figure text-xl">{nextPayday(me, state.clock)}</dd>
-        </div>
       </dl>
+      <p className="-mt-4 text-muted">Your next payday is the {nextPayday(me, state.clock)}.</p>
 
       {advance ? <BridgeCard advance={advance} contribution={circle.contribution} /> : null}
 
