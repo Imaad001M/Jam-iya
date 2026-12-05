@@ -223,7 +223,9 @@ fieldset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 .landing { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-xl); min-height: 420px; }
 .landing-title { font-size: var(--text-3xl); font-size: clamp(var(--text-3xl), 5vw, 3.2rem); max-width: 16ch; line-height: 1.05; }
 .landing-ring { width: 240px; height: 240px; }
-.tagline.landing-tagline { align-items: flex-start; font-size: var(--text-2xl); }
+/* The welcome page tagline: both languages on one charcoal strip, English in ivory, Arabic in gold. */
+.tagline.landing-tagline { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-lg); align-self: stretch; padding: var(--space-md) var(--space-lg); border-radius: var(--radius-card); background: var(--color-ink); color: var(--color-paper); font-size: var(--text-2xl); }
+.tagline.landing-tagline [lang="ar"] { color: var(--color-gold); }
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-columns); margin: 0; padding: 0; list-style: none; counter-reset: step; }
 .steps > li { display: flex; flex-direction: column; gap: var(--space-xs); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-slate); counter-increment: step; }
 .steps > li::before { content: counter(step); font-family: var(--font-display); font-size: var(--text-xl); color: var(--color-maroon); font-variant-numeric: tabular-nums; }
