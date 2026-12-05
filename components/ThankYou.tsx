@@ -96,6 +96,7 @@ export function Finale({ circle, me, showCircleLink = false }: { circle: Circle;
       <div className="finale-actions">
         <Link href="/join" className="btn btn-primary">Start a new circle</Link>
         {showCircleLink ? <Link href={`/circles/${circle.id}`} className="btn btn-secondary">See the circle</Link> : null}
+        <Link href="/circles" className="row-link">See your record</Link>
       </div>
       <p className="text-sm text-muted">{circleTitle(circle)}. Your nickname: {circle.aliases[YOU_ID]}</p>
     </section>

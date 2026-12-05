@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { CircleStatusChip } from "@/components/Chips";
 import { EmptyState } from "@/components/EmptyState";
+import { RecordCard } from "@/components/RecordCard";
 import { Ring } from "@/components/Ring";
 import { circleLine, circleSeats } from "@/components/view";
 import { circleTitle, formatSalary, ordinalDay } from "@/lib/format";
@@ -68,6 +69,8 @@ export function MyCircles() {
           </div>
         </dl>
       </section>
+
+      <RecordCard state={state} me={me} />
 
       {mine.length === 0 ? (
         <EmptyState
