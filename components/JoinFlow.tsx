@@ -194,7 +194,7 @@ export function JoinFlow() {
               <input type="checkbox" checked={agreedMonthly} onChange={(e) => setAgreedMonthly(e.target.checked)} />
               <span>
                 I agree to contribute {formatOMR(amount)} on the {ordinalDay(DRAW_DAY)} of each month for {months}{" "}
-                months. If I cannot pay in full, Jam&apos;iya may cover the shortfall and recover it, plus a{" "}
+                months, and if I cannot pay in full, Jam&apos;iya may cover the shortfall and recover it, plus a{" "}
                 {formatPercent(BRIDGE_FEE_RATE)} fee, from my account.
               </span>
             </label>
