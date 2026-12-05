@@ -4,8 +4,8 @@
 // always ones who would pass the entry check. Every member gets an alias, so
 // members never see each other's names.
 
-import { formatOMR, monthLabel, ordinalDay, roundOMR } from "./format.ts";
-import { DRAW_DAY, checkEligibility, depositFor, minIncomeFor, potValue, startingWallet } from "./rules.ts";
+import { formatOMR, monthLabel, ordinalDay } from "./format.ts";
+import { DRAW_DAY, checkEligibility, depositFor, minIncomeFor, potValue } from "./rules.ts";
 import { pick, rng } from "./random.ts";
 import type { Circle, DemoState, Member, Profile } from "./types.ts";
 
@@ -29,7 +29,7 @@ export function you(state: DemoState): Member | null {
   return state.members.find((m) => m.isYou) ?? null;
 }
 
-/** Sign up (simulated): create or replace the user's profile, with a fresh wallet and no payment history. */
+/** Sign up (simulated): create or replace the user's profile, with no payment history. */
 export function signUp(state: DemoState, profile: Profile): DemoState {
   const existing = you(state);
   const member: Member = {
@@ -39,7 +39,6 @@ export function signUp(state: DemoState, profile: Profile): DemoState {
     monthlyIncome: profile.monthlyIncome,
     paydayDay: profile.paydayDay,
     creditScore: profile.creditScore,
-    walletBalance: startingWallet(profile.monthlyIncome),
     history: { onTime: 0, late: 0, missed: 0 },
   };
   const members = existing ? state.members.map((m) => (m.isYou ? member : m)) : [...state.members, member];
@@ -96,7 +95,6 @@ export function makeApplicant(circle: Circle, index: number): Member {
   const income = Math.max(Math.ceil((minIncome * (1.05 + next() * 1.4)) / 10) * 10, 450 + Math.floor(next() * 12) * 50);
   const thin = next() < 0.2;
   const late = next() < 0.6 ? 0 : Math.floor(next() * 4);
-  const deposit = depositFor(circle.contribution);
   return {
     id: `${circle.id}-m${index}`,
     isYou: false,
@@ -104,7 +102,6 @@ export function makeApplicant(circle: Circle, index: number): Member {
     monthlyIncome: income,
     paydayDay: pick(PAYDAYS, next),
     creditScore: thin ? null : 520 + Math.floor(next() * 330),
-    walletBalance: roundOMR(deposit + circle.contribution * (1.5 + next() * 3)),
     history: { onTime: thin ? Math.floor(next() * 3) : 3 + Math.floor(next() * 12), late, missed: 0 },
   };
 }
@@ -155,10 +152,6 @@ function startCircle(state: DemoState, circleId: string): DemoState {
   const circle = state.circles.find((c) => c.id === circleId)!;
   const deposit = depositFor(circle.contribution);
   const startMonth = firstDrawMonth(state.clock);
-  const inCircle = new Set(circle.memberIds);
-  const members = state.members.map((m) =>
-    inCircle.has(m.id) ? { ...m, walletBalance: roundOMR(m.walletBalance - deposit) } : m,
-  );
   const deposits = circle.memberIds.map((memberId) => ({ circleId, memberId, amount: deposit, status: "held" as const }));
   const pot = potValue(circle.contribution, circle.months);
   const when = `the ${ordinalDay(DRAW_DAY)} of ${monthLabel(startMonth)}`;
@@ -170,14 +163,13 @@ function startCircle(state: DemoState, circleId: string): DemoState {
           circleId,
           tone: "good" as const,
           title: "Your circle is full",
-          text: `We found all ${circle.months} people. We took your ${formatOMR(deposit)} deposit. First payout of ${formatOMR(pot)}: ${when}.`,
+          text: `We found all ${circle.months} people. We took your ${formatOMR(deposit)} deposit from your bank account. First payout of ${formatOMR(pot)}: ${when}.`,
           read: false,
         },
       ]
     : [];
   return {
     ...state,
-    members,
     circles: state.circles.map((c) => (c.id === circleId ? { ...c, status: "active" as const, startMonth } : c)),
     deposits: [...state.deposits, ...deposits],
     notifications: [...state.notifications, ...notifications],

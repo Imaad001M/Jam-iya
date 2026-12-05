@@ -33,7 +33,7 @@ test("template result says 'Your' and why it was used", () => {
 test("a reply built only from the facts passes", () => {
   const reply = {
     explanation: "Your risk score is 25 out of 100, in the green band. It comes from a credit score of 560 (+15 points) and salary landing on the 30th (+10 points).",
-    nudge: "Hi Faisal, OMR 10 is collected on the 28th, before your salary lands on the 30th. Keeping it in your wallet avoids bridge cover.",
+    nudge: "Hi Faisal, OMR 10 is collected on the 28th, before your salary lands on the 30th. Keeping it in your bank account avoids bridge cover.",
   };
   assert.equal(checkReply(reply, facts), null);
 });

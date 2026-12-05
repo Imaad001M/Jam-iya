@@ -27,7 +27,7 @@ Pilot ask for the pitch: a small trial with one employer's staff (shared payday,
 
 ## Hard rules
 
-1. **Everything is simulated.** Synthetic members, mock wallet, simulated credit bureau, no real payments, no real bank APIs, no real login. Show a small "Simulated demo data" label in the footer. Never claim real integrations in the UI.
+1. **Everything is simulated.** Synthetic members, a simulated linked bank account, simulated credit bureau, no real payments, no real bank APIs, no real login. Show a small "Simulated demo data" label in the footer. Never claim real integrations in the UI.
 2. **The demo must never break.** All logic is deterministic and runs locally. The LLM is optional polish: every LLM text (risk explanation, nudge message) must have a pre-written template fallback used instantly if the API call fails, is slow (over 4 seconds) or no key is set.
 3. **Keep it simple.** No authentication, no real database, no Docker, no microservices. Do not add libraries unless needed. If a choice is unclear, pick the simplest option and tell me.
 4. **No secrets in the browser.** API keys live in `.env.local` and are used only from server-side routes. Never commit `.env*`. Add them to `.gitignore`.
@@ -47,7 +47,7 @@ Pilot ask for the pitch: a small trial with one employer's staff (shared payday,
 ## Data model (`lib/types.ts`)
 
 The source of truth is `lib/types.ts`. In short:
-- `Member`: id, `isYou`, name (only for you; matched members have `name: null`), monthlyIncome, paydayDay, creditScore (null = thin-file), walletBalance, history {onTime, late, missed}.
+- `Member`: id, `isYou`, name (only for you; matched members have `name: null`), monthlyIncome, paydayDay, creditScore (null = thin-file), history {onTime, late, missed}.
 - `Circle`: id, contribution, months, memberIds (in match order), aliases (memberId -> alias), status `forming | active | complete`, startMonth (first draw), winners (index = draw number).
 - `Contribution` (`paid | bridged`), `BridgeAdvance` (`active | repaid`, repayOn + repayMonth), `Deposit` (`held | refunded`), `Notification` (to you), `DemoEvent` (bank log).
 - `DemoState`: clock {month, day} on a 30-day calendar, the arrays above, and `demo.shortNextDraw` (presenter switch).
@@ -66,7 +66,7 @@ BRIDGE_FEE_RATE = 0.02       // 2% flat fee on bridge cover
 DRAW_DAY = 28                // collection and draw day
 ```
 
-**Entry check** (`checkEligibility(person, contribution)`) returns `{ allowed, reasons[] }`: credit below 500 blocked; thin-file not blocked ("Thin-file: assessed on verified salary"); monthly contribution above 40% of salary blocked with the exact numbers (the number of months does not change it). Nothing else blocks: each sign-up starts fresh (old demo cleared) with a wallet of one month's salary, which always covers the deposit (1.5 x 40% = 60% of salary).
+**Entry check** (`checkEligibility(person, contribution)`) returns `{ allowed, reasons[] }`: credit below 500 blocked; thin-file not blocked ("Thin-file: assessed on verified salary"); monthly contribution above 40% of salary blocked with the exact numbers (the number of months does not change it). Nothing else blocks. There is no wallet: Jam'iya is a service connected to the member's own bank account, which pays the deposit and the monthly amount and receives the payout. Each sign-up starts fresh (old demo cleared). "Short next payout" makes the account 60% short on draw day (`DEMO_SHORT_SHARE`).
 
 **Risk score** (`riskScore(member, contribution, received)`), 0 to 100 with factors: credit (>=700 +0, 500-699 +15, <500 +30, thin-file +20); contribution/income above 10% +10, above 15% +20; each late +5, each missed +15 (cap 40); payday after draw day +10; already received the pot while other factors are above 30 +10. Bands 0-29 green, 30-59 amber, 60-100 red.
 

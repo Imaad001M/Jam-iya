@@ -1,12 +1,13 @@
 // Fast-forward: run the simulated calendar to the next draw day.
 // Pure and deterministic: the same state always gives the same next state.
 //
+// Payments come straight from each member's linked bank account (simulated).
 // Each day, in order:
-//   - salaries land on paydays (full verified salary, simulated)
-//   - bridge cover due on that payday is repaid, with its fee
+//   - bridge cover due on that payday is repaid from the account, with its fee
 //   - on draw day, in every active circle:
-//       collect: enough in the wallet -> paid; short -> the bridge fund covers
-//                the gap (the pot stays whole), repaid on the member's payday.
+//       collect: everyone pays in full, unless the demo switch made you short;
+//                then the bridge fund covers the gap (the pot stays whole),
+//                repaid on your payday.
 //                Short counts as one late payment; the repayment as one on time.
 //       draw:    a seeded randomizer picks one member who has not won yet;
 //                they receive the pot and everyone else is notified
@@ -15,7 +16,7 @@
 import { formatOMR, monthLabel, ordinalDay, roundOMR } from "./format.ts";
 import { YOU_ID, fillCircle } from "./matching.ts";
 import { hash, rng } from "./random.ts";
-import { DAYS_IN_MONTH, DRAW_DAY, bridgeFee, depositFor, potValue, shortfall } from "./rules.ts";
+import { DAYS_IN_MONTH, DRAW_DAY, bridgeFee, demoShortfall, depositFor, potValue } from "./rules.ts";
 import type { BridgeAdvance, Circle, Clock, Contribution, DemoEvent, DemoState, Member, Notification } from "./types.ts";
 
 /** The next draw day strictly after the clock. */
@@ -81,37 +82,27 @@ export function advanceToNextDraw(state: DemoState): DemoState {
       month += 1;
     }
 
-    // Salaries
-    for (const m of members.values()) {
-      if (Math.min(m.paydayDay, DAYS_IN_MONTH) === day) m.walletBalance = roundOMR(m.walletBalance + m.monthlyIncome);
-    }
-
     // Bridge cover repaid on payday
     advances = advances.map((a) => {
       if (a.status !== "active" || a.repayMonth !== month || a.repayOn !== day) return a;
       const m = members.get(a.memberId)!;
       const owed = roundOMR(a.amount + a.fee);
-      m.walletBalance = roundOMR(m.walletBalance - owed);
       m.history.onTime += 1;
       events.push({ month, day, circleId: a.circleId, tone: "good", text: `Bridge cover of ${formatOMR(a.amount)} repaid on payday with the ${formatOMR(a.fee)} fee.` });
       if (m.isYou) {
-        notify({ month, day, circleId: a.circleId, tone: "good", title: "Paid back", text: `${formatOMR(owed)} came out of today's salary, including the ${formatOMR(a.fee)} fee. This counts as paid on time.` });
+        notify({ month, day, circleId: a.circleId, tone: "good", title: "Paid back", text: `${formatOMR(owed)} came out of your bank account on payday, including the ${formatOMR(a.fee)} fee. This counts as paid on time.` });
       }
       return { ...a, status: "repaid" };
     });
 
     if (day !== DRAW_DAY) continue;
 
-    // Presenter switch: an unexpected expense just before draw day.
+    // Presenter switch: an unexpected expense leaves your bank account short on draw day.
     const me = members.get(YOU_ID);
-    if (shortNextDraw && me) {
-      const due = circles
-        .filter((c) => drawIndex(c, month) !== null && c.memberIds.includes(YOU_ID))
-        .reduce((sum, c) => sum + c.contribution, 0);
-      if (due > 0) {
-        me.walletBalance = roundOMR(Math.min(me.walletBalance, due * 0.4));
-        events.push({ month, day, tone: "info", text: `Demo: an unexpected expense leaves ${me.name ?? "you"} with ${formatOMR(me.walletBalance)} on draw day.` });
-      }
+    const youShort =
+      shortNextDraw && !!me && circles.some((c) => drawIndex(c, month) !== null && c.memberIds.includes(YOU_ID));
+    if (youShort) {
+      events.push({ month, day, tone: "info", text: `Demo: an unexpected expense leaves ${me!.name ?? "you"} short on draw day.` });
       shortNextDraw = false;
     }
 
@@ -125,15 +116,13 @@ export function advanceToNextDraw(state: DemoState): DemoState {
       let bridged = 0;
       for (const id of circle.memberIds) {
         const m = members.get(id) as Member;
-        const gap = shortfall(m, circle.contribution);
+        const gap = youShort && m.isYou ? demoShortfall(circle.contribution) : 0;
         if (gap === 0) {
-          m.walletBalance = roundOMR(m.walletBalance - circle.contribution);
           m.history.onTime += 1;
           contributions.push({ circleId: circle.id, memberId: id, month, status: "paid" });
           continue;
         }
         bridged += 1;
-        m.walletBalance = 0;
         m.history.late += 1; // short on draw day counts as late; repaying on payday counts as on time
         const repayMonth = m.paydayDay > day ? month : month + 1;
         const advance: BridgeAdvance = {
@@ -153,15 +142,13 @@ export function advanceToNextDraw(state: DemoState): DemoState {
           notify({
             month, day, circleId: circle.id, tone: "warn",
             title: "We covered you",
-            text: `You were ${formatOMR(gap)} short, so we paid it for you. ${formatOMR(gap + advance.fee)} comes out of your salary on the ${ordinalDay(advance.repayOn)} of ${monthLabel(repayMonth)}. This counts as 1 late payment.`,
+            text: `You were ${formatOMR(gap)} short, so we paid it for you. ${formatOMR(gap + advance.fee)} comes out of your bank account on the ${ordinalDay(advance.repayOn)} of ${monthLabel(repayMonth)}. This counts as 1 late payment.`,
           });
         }
       }
 
       // Draw
       const winnerId = pickWinner(circle, index);
-      const winner = members.get(winnerId) as Member;
-      winner.walletBalance = roundOMR(winner.walletBalance + pot);
       const winners = [...circle.winners, winnerId];
       const left = circle.months - winners.length;
       const others = circle.memberIds.length - 1;
@@ -176,7 +163,7 @@ export function advanceToNextDraw(state: DemoState): DemoState {
           month, day, circleId: circle.id, tone: youWon ? "good" : "info",
           title: youWon ? "You got paid" : `${alias(winnerId)} got paid`,
           text: youWon
-            ? `${formatOMR(pot)} is in your wallet. Keep paying ${formatOMR(circle.contribution)} each month until the end.`
+            ? `${formatOMR(pot)} was sent to your bank account. Keep paying ${formatOMR(circle.contribution)} each month until the end.`
             : `${alias(winnerId)} got ${formatOMR(pot)}.${left > 0 ? ` ${stillIn ? "You could be next" : "Next payout"}: the ${ordinalDay(DRAW_DAY)} of ${monthLabel(month + 1)}.` : ""}`,
         });
       }
@@ -185,13 +172,11 @@ export function advanceToNextDraw(state: DemoState): DemoState {
       if (left === 0) {
         deposits = deposits.map((d) => {
           if (d.circleId !== circle.id || d.status !== "held") return d;
-          const m = members.get(d.memberId) as Member;
-          m.walletBalance = roundOMR(m.walletBalance + d.amount);
           return { ...d, status: "refunded" };
         });
         events.push({ month, day, circleId: circle.id, tone: "good", text: `Circle complete. Every member received the pot once and deposits were refunded.` });
         if (circle.memberIds.includes(YOU_ID)) {
-          notify({ month, day, circleId: circle.id, tone: "good", title: "Circle finished", text: `Everyone got paid. Your ${formatOMR(depositFor(circle.contribution))} deposit is back in your wallet.` });
+          notify({ month, day, circleId: circle.id, tone: "good", title: "Circle finished", text: `Everyone got paid. Your ${formatOMR(depositFor(circle.contribution))} deposit is back in your bank account.` });
         }
         return { ...circle, winners, status: "complete" as const };
       }

@@ -6,7 +6,9 @@ Anyone can join: sign up, pick a monthly amount (OMR 10 to 200) and a period (3 
 
 Before anyone joins, the bank checks their credit score and verified salary (what you pay each month can be at most 40% of your salary) and shows the reason for every block. If a member is short on draw day, the bridge fund covers the gap so the pot stays whole, repaid on their payday with a 2% fee.
 
-**Everything is simulated**: sign-up, matched members, the wallet, payroll and the credit bureau. No real accounts, payments or bank APIs.
+Jam'iya is not a bank account: it connects to the member's own bank account, takes the deposit and the monthly payment from it, and sends the payout to it.
+
+**Everything is simulated**: sign-up, matched members, the linked bank account, payroll and the credit bureau. No real accounts, payments or bank APIs.
 
 ## Run it
 
@@ -32,7 +34,7 @@ The AI text is only shown if it arrives within 4 seconds and every number in it 
 ## The 2-minute demo
 
 1. **Home**: the landing. **Sign up**: the page says we check 2 things, credit score and salary. Pick **Faisal Al Harthy** (score 560, paid on the 30th).
-2. **Join**: pick **OMR 50**, then **6 months**. Only the credit score and the 40% limit decide who can join: every sign-up starts fresh, with one month's salary in the wallet, which always covers the deposit. To see the 40% limit, sign up as **Salim Al Balushi** (salary OMR 400) instead: OMR 200 says **Over your limit of OMR 160 a month (40% of your salary)**.
+2. **Join**: pick **OMR 50**, then **6 months**. Only the credit score and the 40% limit decide who can join. Each sign-up starts fresh (the old demo is cleared). To see the 40% limit, sign up as **Salim Al Balushi** (salary OMR 400) instead: OMR 200 says **Over your limit of OMR 160 a month (40% of your salary)**.
 3. **Confirm**: what you pay, what you get, the deposit, the first payout date, and a short animation of how the circle runs. Tick both boxes (the monthly payment and the one-time deposit) and **Join**.
 4. **Finding people**: nicknames fill the seats one by one. When all 6 are found the circle starts, the deposit is taken and the Inbox gets a message.
 5. **Fast-forward to payout**: the countdown hits zero, names cycle and land on who gets paid, with a draw code.

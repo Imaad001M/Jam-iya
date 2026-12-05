@@ -6,7 +6,7 @@ import { CircleStatusChip } from "@/components/Chips";
 import { EmptyState } from "@/components/EmptyState";
 import { Ring } from "@/components/Ring";
 import { circleLine, circleSeats } from "@/components/view";
-import { circleTitle, formatOMR, formatSalary, ordinalDay } from "@/lib/format";
+import { circleTitle, formatSalary, ordinalDay } from "@/lib/format";
 import { YOU_ID, you } from "@/lib/matching";
 import { DRAW_DAY } from "@/lib/rules";
 import { useDemo, useHydrated } from "@/lib/store";
@@ -39,10 +39,6 @@ export function Home() {
           </Link>
         </div>
         <dl className="facts">
-          <div>
-            <dt>Wallet</dt>
-            <dd className="figure text-xl">{formatOMR(me.walletBalance)}</dd>
-          </div>
           <div>
             <dt>Verified salary</dt>
             <dd className="figure text-xl">{formatSalary(me.monthlyIncome)}</dd>

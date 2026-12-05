@@ -279,7 +279,7 @@ function DrawReveal({ circle, index, onClose }: { circle: Circle; index: number;
           <>
             <p className="lead">
               {youWon
-                ? `${formatOMR(pot)} is in your wallet. Everyone else was told.`
+                ? `${formatOMR(pot)} goes to your bank account. Everyone else was told.`
                 : `${circle.aliases[winnerId]} gets ${formatOMR(pot)}. Everyone was told.`}
             </p>
             <div className="flex flex-wrap items-center gap-3">
@@ -331,10 +331,6 @@ function YourPosition({
           <dt>Deposit</dt>
           <dd className="figure text-xl text-maroon">{formatOMR(depositFor(circle.contribution))}</dd>
           <dd className="text-sm text-muted">{depositHeld ? "Back to you at the end" : "Given back"}</dd>
-        </div>
-        <div>
-          <dt>Wallet</dt>
-          <dd className="figure text-xl">{formatOMR(me.walletBalance)}</dd>
         </div>
         <div>
           <dt>Next payday</dt>
@@ -403,7 +399,7 @@ function BridgeCard({ advance, contribution }: { advance: BridgeAdvance; contrib
         <p>
           {active
             ? `You were ${formatOMR(advance.amount)} short of ${formatOMR(contribution)}. We paid it, so the group still got the full amount. This counts as 1 late payment.`
-            : "Paid back from your salary. This counts as paid on time."}
+            : "Paid back from your bank account. This counts as paid on time."}
         </p>
       </div>
       <dl className="facts">
@@ -416,7 +412,7 @@ function BridgeCard({ advance, contribution }: { advance: BridgeAdvance; contrib
           <dd className="figure text-xl">{formatOMR(advance.fee)}</dd>
         </div>
         <div>
-          <dt>{active ? "Taken from your salary" : "Paid back"}</dt>
+          <dt>{active ? "Taken from your bank account" : "Paid back"}</dt>
           <dd className="figure text-xl">
             {formatOMR(total)} on the {dateLabel({ month: advance.repayMonth, day: advance.repayOn })}
           </dd>

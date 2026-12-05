@@ -54,8 +54,6 @@ test("the circle starts when full: unique aliases, deposits held", () => {
   assert.equal(new Set(Object.values(c.aliases)).size, 6);
   assert.equal(state.deposits.length, 6);
   assert.ok(state.deposits.every((d) => d.amount === depositFor(50) && d.status === "held"));
-  const me = state.members.find((m) => m.id === YOU_ID)!;
-  assert.equal(me.walletBalance, maryam.monthlyIncome - 75); // fresh wallet: 1 month's salary, less the deposit
   assert.equal(state.notifications.at(-1)!.title, "Your circle is full");
   // Draw day (28th) is still ahead of the 18th, so the first draw is this month.
   assert.equal(c.startMonth, 0);

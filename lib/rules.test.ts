@@ -17,8 +17,7 @@ import {
   potValue,
   riskBand,
   riskScore,
-  shortfall,
-  startingWallet,
+  demoShortfall,
 } from "./rules.ts";
 import type { Member } from "./types.ts";
 
@@ -30,7 +29,6 @@ function member(overrides: Partial<Member> = {}): Member {
     monthlyIncome: 1500,
     paydayDay: 25,
     creditScore: 750,
-    walletBalance: 500,
     history: { onTime: 0, late: 0, missed: 0 },
     ...overrides,
   };
@@ -55,15 +53,15 @@ test("pot = contribution x months, deposit = 1.5 months", () => {
 test("40% cap: OMR 100 a month needs a salary of at least OMR 250", () => {
   assert.equal(AFFORDABILITY_CAP, 0.4);
   assert.equal(minIncomeFor(100), 250);
-  assert.equal(checkEligibility(member({ monthlyIncome: 250, walletBalance: 500 }), 100).allowed, true);
-  const blocked = checkEligibility(member({ monthlyIncome: 249, walletBalance: 500 }), 100);
+  assert.equal(checkEligibility(member({ monthlyIncome: 250 }), 100).allowed, true);
+  const blocked = checkEligibility(member({ monthlyIncome: 249 }), 100);
   assert.equal(blocked.allowed, false);
   assert.match(firstBlock(blocked)!, /Over your limit of OMR 99\.6 a month \(40% of your salary\)/);
 });
 
 test("40% cap is on the monthly amount, not the payout", () => {
   // OMR 200 a month for 12 months pays out OMR 2,400, far above 40% of OMR 900; still allowed.
-  const p = member({ monthlyIncome: 900, walletBalance: 500 });
+  const p = member({ monthlyIncome: 900 });
   assert.equal(potValue(200, 12), 2400);
   assert.equal(checkEligibility(p, 200).allowed, true);
 });
@@ -80,14 +78,10 @@ test("thin-file is not blocked: assessed on salary", () => {
   assert.ok(e.reasons.some((r) => r.kind === "note" && /No credit score yet, so we checked your salary instead/.test(r.text)));
 });
 
-test("only credit score and salary decide: the deposit never blocks", () => {
-  // Within the 40% limit, the deposit (1.5 x the monthly amount) is at most 60% of salary,
-  // so the starting wallet (1 month's salary) always covers it.
-  for (const income of [250, 400, 900]) {
-    const top = Math.floor(income * AFFORDABILITY_CAP);
-    assert.equal(checkEligibility(member({ monthlyIncome: income, walletBalance: 0 }), top).allowed, true);
-    assert.ok(depositFor(top) <= startingWallet(income));
-  }
+test("only credit score and salary decide", () => {
+  const e = checkEligibility(member({ monthlyIncome: 500 }), 200);
+  assert.equal(e.allowed, true);
+  assert.deepEqual(e.reasons.map((r) => r.kind), ["pass", "pass"]);
 });
 
 test("Faisal can pick OMR 200: within his OMR 360 limit", async () => {
@@ -139,8 +133,7 @@ test("having received the pot adds 10 only when other factors are above 30", () 
 
 test("shortfall and the 2% fee", () => {
   assert.equal(BRIDGE_FEE_RATE, 0.02);
-  assert.equal(shortfall(member({ walletBalance: 20 }), 50), 30);
-  assert.equal(shortfall(member({ walletBalance: 80 }), 50), 0);
+  assert.equal(demoShortfall(50), 30);
   assert.equal(bridgeFee(30), 0.6);
 });
 

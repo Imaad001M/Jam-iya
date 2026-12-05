@@ -35,13 +35,13 @@ export function nudgeMessage(member: Member, circle: Circle, advance: BridgeAdva
   if (advance && advance.status === "active") {
     return {
       when: `Sent on payday, the ${ordinalDay(advance.repayOn)}`,
-      text: `Hi ${first}, today ${formatOMR(advance.amount + advance.fee)} comes out of your salary to pay back what we covered. You don't need to do anything.`,
+      text: `Hi ${first}, today ${formatOMR(advance.amount + advance.fee)} comes out of your bank account to pay back what we covered. You don't need to do anything.`,
     };
   }
   if (member.paydayDay > DRAW_DAY) {
     return {
       when: `Sent on the ${ordinalDay(DRAW_DAY - 2)}, 2 days before`,
-      text: `Hi ${first}, ${amount} is due on the ${draw}. Your salary comes later, on the ${pay}, so please keep ${amount} in your wallet. If you are short, we cover you for a ${Math.round(BRIDGE_FEE_RATE * 100)}% fee.`,
+      text: `Hi ${first}, ${amount} is due on the ${draw}. Your salary comes later, on the ${pay}, so please keep ${amount} in your bank account. If you are short, we cover you for a ${Math.round(BRIDGE_FEE_RATE * 100)}% fee.`,
     };
   }
   return {

@@ -16,7 +16,6 @@ export type Member = {
   monthlyIncome: number; // OMR, verified salary (simulated)
   paydayDay: number; // day of month salary lands, 1-30
   creditScore: number | null; // 300-900 simulated; null = thin-file (no history)
-  walletBalance: number;
   history: History;
 };
 

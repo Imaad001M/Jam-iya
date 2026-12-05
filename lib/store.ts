@@ -15,7 +15,7 @@ import type { DemoState, Profile } from "./types.ts";
 
 export const STORAGE_KEY = "jamiya-demo";
 // Bump when the shape of DemoState or the seed changes, so old saves are ignored.
-export const STORAGE_VERSION = 5;
+export const STORAGE_VERSION = 6;
 
 type Saved = { version: number; state: DemoState };
 
@@ -80,7 +80,7 @@ export function updateDemo(update: (current: DemoState) => DemoState) {
 
 // --- Actions --------------------------------------------------------------------
 
-/** Sign up: a fresh start. No circles, no inbox, a new wallet; the old demo is cleared. */
+/** Sign up: a fresh start. No circles, no inbox; the old demo is cleared. */
 export function signUpUser(profile: Profile) {
   updateDemo(() => signUp(createSeed(), profile));
 }

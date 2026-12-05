@@ -74,7 +74,7 @@ export function Finale({ circle, me, showCircleLink = false }: { circle: Circle;
         <div>
           <dt>Deposit back</dt>
           <dd className="figure text-xl text-maroon">{formatOMR(deposit)}</dd>
-          <dd className="text-sm text-muted">In your wallet now</dd>
+          <dd className="text-sm text-muted">Back in your bank account</dd>
         </div>
       </dl>
 
