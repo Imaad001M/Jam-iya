@@ -163,8 +163,8 @@ export function advanceToNextDraw(state: DemoState): DemoState {
           month, day, circleId: circle.id, tone: youWon ? "good" : "info",
           title: youWon ? "You got paid" : `${alias(winnerId)} got paid`,
           text: youWon
-            ? `${formatOMR(pot)} was sent to your bank account. Keep paying ${formatOMR(circle.contribution)} each month until the end.`
-            : `${alias(winnerId)} got ${formatOMR(pot)}.${left > 0 ? ` ${stillIn ? "You could be next" : "Next payout"}: the ${ordinalDay(DRAW_DAY)} of ${monthLabel(month + 1)}.` : ""}`,
+            ? `You got paid ${formatOMR(pot)} for ${monthLabel(month)}. It was sent to your bank account. Keep paying ${formatOMR(circle.contribution)} each month until the end.`
+            : `${alias(winnerId)} got paid ${formatOMR(pot)} for ${monthLabel(month)}.${left > 0 ? ` ${stillIn ? "You could be next" : "Next payout"}: the ${ordinalDay(DRAW_DAY)} of ${monthLabel(month + 1)}.` : ""}`,
         });
       }
 

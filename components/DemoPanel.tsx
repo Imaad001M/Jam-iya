@@ -28,7 +28,7 @@ export function DemoPanel() {
     const added = after.notifications.slice(before);
     // The user's own newest message; money we covered comes first.
     const headline = added.find((n) => n.tone === "warn") ?? added.at(-1);
-    setStatus(`Now the ${dateLabel(after.clock)}. ${headline ? `${headline.title}. ${headline.text}` : ""}`);
+    setStatus(`Now the ${dateLabel(after.clock)}. ${headline?.text ?? ""}`);
   }
 
   return (
