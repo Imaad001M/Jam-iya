@@ -91,6 +91,10 @@ function Landing() {
       <section className="landing">
         <div className="flex flex-col items-start gap-6">
           <h1 className="landing-title">Save every month. Get it all at once.</h1>
+          <p className="tagline landing-tagline">
+            <span lang="en">Good Things Go Around.</span>
+            <span lang="ar" dir="rtl">الخير يدور.</span>
+          </p>
           <p className="lead text-muted">
             A group pays the same amount each month. Each month, one person gets the full amount. The bank keeps the
             money safe.
@@ -101,13 +105,7 @@ function Landing() {
             </Link>
           </div>
         </div>
-        <div className="landing-mark">
-          <Ring size={200} className="landing-ring" label="A group of six, you in maroon" />
-          <p className="tagline landing-tagline">
-            <span lang="en">Good Things Go Around.</span>
-            <span lang="ar" dir="rtl">الخير يدور.</span>
-          </p>
-        </div>
+        <Ring size={200} className="landing-ring" label="A group of six, you in maroon" />
       </section>
 
       <section className="flex flex-col gap-6" aria-labelledby="how-heading">
