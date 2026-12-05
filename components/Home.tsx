@@ -1,6 +1,7 @@
 "use client";
 
-// Home. Signed out: what Jam'iya is and a way in. Signed in: your circles.
+// Home (/): always the welcome page, what Jam'iya is and a way in.
+// My circles (/circles): your profile and your circles.
 import Link from "next/link";
 import { CircleStatusChip } from "@/components/Chips";
 import { EmptyState } from "@/components/EmptyState";
@@ -14,10 +15,24 @@ import { useDemo, useHydrated } from "@/lib/store";
 export function Home() {
   const state = useDemo();
   const hydrated = useHydrated();
+  return <Landing signedIn={hydrated && !!you(state)} />;
+}
+
+export function MyCircles() {
+  const state = useDemo();
+  const hydrated = useHydrated();
   const me = you(state);
 
   if (!hydrated) return <div className="skeleton h-64 w-full" aria-busy="true" aria-label="Loading" />;
-  if (!me) return <Landing />;
+  if (!me) {
+    return (
+      <section className="flex flex-col items-start gap-6">
+        <h1>My circles</h1>
+        <EmptyState title="Sign up first" body="Then pick an amount to start a circle." />
+        <Link href="/signup" className="btn btn-primary">Sign up</Link>
+      </section>
+    );
+  }
 
   const mine = state.circles.filter((c) => c.memberIds.includes(YOU_ID)).reverse();
 
@@ -81,7 +96,7 @@ export function Home() {
   );
 }
 
-function Landing() {
+function Landing({ signedIn }: { signedIn: boolean }) {
   return (
     <div className="flex flex-col gap-16">
       <section className="landing">
@@ -96,12 +111,18 @@ function Landing() {
             money safe.
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <Link href="/signup" className="btn btn-primary">
-              Sign up
-            </Link>
+            {signedIn ? (
+              <Link href="/circles" className="btn btn-primary">
+                My circles
+              </Link>
+            ) : (
+              <Link href="/signup" className="btn btn-primary">
+                Sign up
+              </Link>
+            )}
           </div>
         </div>
-        <Ring size={200} className="landing-ring" label="A group of six, you in maroon" />
+        <Ring size={200} className="landing-ring" label="A group of six, you in gold" />
       </section>
 
       <section className="flex flex-col gap-6" aria-labelledby="how-heading">

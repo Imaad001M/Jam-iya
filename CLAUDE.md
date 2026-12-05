@@ -85,7 +85,7 @@ DRAW_DAY = 28                // collection and draw day
 
 ## Screens
 
-1. **Home** (`/`): landing when signed out; your circles when signed in
+1. **Home** (`/`): always the welcome page (the logo goes here). **My circles** (`/circles`): your profile and circles
 2. **Sign up** (`/signup`): the credit and salary disclosure, ready-made people, or your own figures
 3. **Join** (`/join`): amount, period (with the eligibility reason per option), summary with consent
 4. **Circle** (`/circles/[id]`): waiting room, countdown, ring, draw reveal, members (aliases), draws with codes, your position (deposit, risk, nudge, bridge cover)

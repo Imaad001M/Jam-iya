@@ -5,14 +5,13 @@ import { usePathname } from "next/navigation";
 import { useDemo } from "@/lib/store";
 
 const links = [
-  { href: "/", label: "My circles" },
+  { href: "/circles", label: "My circles" },
   { href: "/join", label: "Join" },
   { href: "/notifications", label: "Inbox" },
 ];
 
 function isActive(href: string, pathname: string | null) {
   if (!pathname) return false;
-  if (href === "/") return pathname === "/" || pathname.startsWith("/circles");
   return pathname.startsWith(href);
 }
 

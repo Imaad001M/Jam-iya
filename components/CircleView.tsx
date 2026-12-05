@@ -35,7 +35,7 @@ export function CircleView({ circleId }: { circleId: string }) {
       <section className="flex flex-col items-start gap-6">
         <h1>Circle not found</h1>
         <EmptyState title="This circle is gone" body="Reset demo removes all circles." />
-        <Link href="/" className="btn btn-secondary">My circles</Link>
+        <Link href="/circles" className="btn btn-secondary">My circles</Link>
       </section>
     );
   }
@@ -43,7 +43,7 @@ export function CircleView({ circleId }: { circleId: string }) {
   return (
     <div className="flex flex-col gap-12">
       <header className="flex flex-col gap-2">
-        <Link href="/" className="text-sm text-muted">My circles</Link>
+        <Link href="/circles" className="text-sm text-muted">My circles</Link>
         <div className="flex flex-wrap items-center gap-3">
           <h1>{circleTitle(circle)}</h1>
           <CircleStatusChip status={circle.status} />
