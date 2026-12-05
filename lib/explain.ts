@@ -58,7 +58,7 @@ export const SYSTEM_PROMPT = `You write short texts for a bank's savings-circle 
 Use only the facts you are given. Never add a number, amount, date, percentage or name that is not in the facts, and never round or convert amounts: copy them exactly as written (for example "OMR 50" or "OMR 30.6").
 
 Write two things:
-1. explanation: exactly two short sentences explaining the member's risk score to the member. Name the score, then the factors that add the most points.
+1. explanation: exactly one short sentence explaining the member's risk score to the member. Name the score, then the factors that add the most points.
 2. nudge: a short, friendly message to the member, addressed by first name, at most 30 words. It must match the situation in the facts (money we covered being paid back, or a reminder before the 28th). No emoji, no exclamation marks, no pressure.
 
 The readers may have basic English. Use short sentences and everyday words: say "payout", not "pot"; "we covered you", not "bridge cover". No jargon.`;
@@ -85,7 +85,7 @@ export function checkReply(reply: unknown, facts: string): string | null {
   if (typeof explanation !== "string" || typeof nudge !== "string" || !explanation.trim() || !nudge.trim()) {
     return "the reply was missing a text";
   }
-  if (sentences(explanation) !== 2) return "the explanation was not two sentences";
+  if (sentences(explanation) !== 1) return "the explanation was not one sentence";
   if (nudge.trim().split(/\s+/).length > NUDGE_MAX_WORDS) return "the nudge was too long";
   const known = new Set(numbers(facts));
   const unknown = numbers(`${explanation} ${nudge}`).filter((n) => !known.has(n));

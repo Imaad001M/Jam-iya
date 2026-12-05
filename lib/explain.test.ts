@@ -32,7 +32,7 @@ test("template result says 'Your' and why it was used", () => {
 
 test("a reply built only from the facts passes", () => {
   const reply = {
-    explanation: "Your risk score is 25 out of 100, in the green band. It comes from a credit score of 560 (+15 points) and salary landing on the 30th (+10 points).",
+    explanation: "Your risk score is 25 out of 100, which is low, mostly from a credit score of 560 (+15 points) and salary landing on the 30th (+10 points).",
     nudge: "Hi Faisal, OMR 10 is collected on the 28th, before your salary lands on the 30th. Keeping it in your bank account avoids bridge cover.",
   };
   assert.equal(checkReply(reply, facts), null);
@@ -40,7 +40,7 @@ test("a reply built only from the facts passes", () => {
 
 test("an invented number is rejected", () => {
   const reply = {
-    explanation: "Your risk score is 25 out of 100. You are late 40% of the time.",
+    explanation: "Your risk score is 25 out of 100 because you are late 40% of the time.",
     nudge: "Hi Faisal, OMR 10 is collected on the 28th.",
   };
   assert.match(checkReply(reply, facts)!, /number not in the facts \(40\)/);
@@ -48,14 +48,14 @@ test("an invented number is rejected", () => {
 
 test("a rounded amount is rejected", () => {
   const reply = {
-    explanation: "Your risk score is 25 out of 100. Payday timing adds the most.",
+    explanation: "Your risk score is 25 out of 100, mostly from payday timing.",
     nudge: "Hi Faisal, OMR 10.0 is collected on the 28th.",
   };
   assert.match(checkReply(reply, facts)!, /number not in the facts \(10\.0\)/);
 });
 
 test("wrong sentence count or shape falls back", () => {
-  assert.match(checkReply({ explanation: "One sentence only.", nudge: "Hi." }, facts)!, /two sentences/);
+  assert.match(checkReply({ explanation: "One sentence. Then another.", nudge: "Hi." }, facts)!, /one sentence/);
   assert.match(checkReply({ explanation: 3 }, facts)!, /missing a text/);
   assert.match(checkReply(null, facts)!, /format/);
 });

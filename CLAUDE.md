@@ -95,7 +95,7 @@ DRAW_DAY = 28                // collection and draw day
 ## LLM usage (optional layer, template fallback required)
 
 Server route `/api/explain` takes `{ member, circle, advance }` and returns:
-- a 2-sentence plain-language explanation of the risk score
+- a 1-sentence plain-language explanation of the risk score
 - a short, friendly nudge message timed to their payday (English; keep it short)
 
 Prompt the model to use ONLY the facts provided and never invent numbers. If the call fails or takes over 4 seconds, return the template text built from the same factors.

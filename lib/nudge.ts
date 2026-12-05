@@ -9,14 +9,14 @@ const bandWord = { green: "low", amber: "medium", red: "high" } as const;
 
 const firstName = (m: Member) => (m.name ?? "there").split(" ")[0];
 
-/** Two sentences explaining a risk score from its factors. */
+/** One sentence explaining a risk score from its factors. */
 export function riskExplanation(member: Member, risk: Risk): string {
   const who = member.isYou ? "Your" : `${firstName(member)}'s`;
   const drivers = risk.factors.filter((f) => f.points > 0).sort((a, b) => b.points - a.points);
-  const sentence1 = `${who} risk score is ${risk.score} out of 100, which is ${bandWord[risk.band]}.`;
-  if (drivers.length === 0) return `${sentence1} Nothing adds to it.`;
+  const start = `${who} risk score is ${risk.score} out of 100, which is ${bandWord[risk.band]}`;
+  if (drivers.length === 0) return `${start}, as nothing adds to it.`;
   // Every reason that adds points, so the sum is visible: "credit score +15, payday +10, past payments +5".
-  return `${sentence1} It adds up from ${drivers.map((f) => `${f.label.toLowerCase()} +${f.points}`).join(", ")}.`;
+  return `${start}: ${drivers.map((f) => `${f.label.toLowerCase()} +${f.points}`).join(", ")}.`;
 }
 
 export type Nudge = { when: string; text: string };
