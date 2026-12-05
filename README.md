@@ -23,7 +23,7 @@ The demo state lives in the browser (localStorage). **Reset demo** in the bottom
 
 ### Optional: AI-written texts
 
-The circle page explains your risk score and writes a payday nudge. Pre-written templates are always used first. To let Claude rewrite them, put a key in `.env.local` (git-ignored) and rebuild:
+The circle page explains your risk score, writes a payday nudge and answers questions in "Ask a question". Pre-written templates are always used first. To let Claude rewrite them, put a key in `.env.local` (git-ignored) and rebuild:
 
 ```bash
 echo 'ANTHROPIC_API_KEY=your-key-here' > .env.local
@@ -39,7 +39,7 @@ The AI text is only shown if it arrives within 4 seconds and every number in it 
 4. **Finding people**: nicknames fill the seats one by one. When all 6 are found the circle starts, the deposit is taken and the Inbox gets a message.
 5. **Fast-forward to payout**: the countdown hits zero, names cycle and land on who gets paid, with a draw code.
 6. Tick **Short next payout**, then **Fast-forward** again: Faisal is OMR 30 short, **We covered you** (fee OMR 0.6), and his risk goes from 25 (low) to 30 (medium), with every reason listed.
-7. **Fast-forward** once more: the money is paid back on payday and the Inbox says so.
+7. **Fast-forward** once more: the money is paid back on payday and the Inbox says so. Tap **When do I get paid?** under **Ask a question** for an answer built from this circle. **My circles** now shows **Your record**: paid in full, covered, paid back.
 8. Keep fast-forwarding until the last payout. The circle page turns into a **thank-you**: the ring lights up, what you paid and got, the deposit back, and "Good Things Go Around." in English and Arabic.
 
 ## Where things are
@@ -49,7 +49,9 @@ The AI text is only shown if it arrives within 4 seconds and every number in it 
 - `lib/simulate.ts`: Fast-forward to the next draw: salaries, collection, bridge cover, the seeded random draw, notifications and refunds
 - `lib/random.ts`: the seeded randomizer behind matching and every draw (deterministic, so the demo never surprises you)
 - `lib/bank.ts`: the bank's figures and the reason for every at-risk flag (not shown in the app)
-- `lib/explain.ts`, `app/api/explain/route.ts`: the optional AI layer and its guard rails
+- `lib/record.ts`: your payment record across all circles (the path to credit), shown on My circles
+- `lib/answers.ts`: the ready answers for "Ask a question" on the circle page
+- `lib/explain.ts`, `app/api/explain/route.ts`: the optional AI layer and its guard rails (risk text, reminder, and answers to questions)
 - `DESIGN.md`: the design system
 
 ## Before a real pilot: move the rules to the bank's server

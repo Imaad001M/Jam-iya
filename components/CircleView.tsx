@@ -6,6 +6,7 @@
 //   complete: every member has received the pot once; deposits refunded
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { AskBox } from "@/components/AskBox";
 import { Avatar } from "@/components/Avatar";
 import { CircleStatusChip, RiskChip, YouTag } from "@/components/Chips";
 import { EmptyState } from "@/components/EmptyState";
@@ -135,6 +136,8 @@ function Running({ state, circle, me }: { state: DemoState; circle: Circle; me: 
       )}
 
       <YourPosition circle={circle} me={me} advance={advance} depositHeld={deposit?.status === "held"} state={state} />
+
+      <AskBox member={me} circle={circle} advance={advance} clock={state.clock} />
 
       <div className="grid gap-10 md:grid-cols-2">
         <section className="flex flex-col gap-4" aria-labelledby="members-heading">

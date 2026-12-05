@@ -3,9 +3,10 @@
 // accepts its reply only if it passes `checkReply`; otherwise the templates in
 // lib/nudge.ts are used. The template is always the source of truth.
 
-import { circleTitle, formatOMR, ordinalDay } from "./format.ts";
+import { MAX_QUESTION_CHARS, templateAnswer, type AskInput, type AskResult } from "./answers.ts";
+import { circleTitle, dateLabel, formatOMR, ordinalDay } from "./format.ts";
 import { nudgeMessage, riskExplanation, safeFirstName } from "./nudge.ts";
-import { AMOUNT_OPTIONS, DRAW_DAY, PERIOD_OPTIONS, depositFor, riskInCircle } from "./rules.ts";
+import { AMOUNT_OPTIONS, DRAW_DAY, PERIOD_OPTIONS, depositFor, potValue, riskInCircle } from "./rules.ts";
 import type { BridgeAdvance, Circle, Member } from "./types.ts";
 
 export const AI_TIMEOUT_MS = 4000;
@@ -202,3 +203,59 @@ export function parseInput(body: unknown): ExplainInput | null {
   return { member, circle, advance };
 }
 
+
+// --- Ask a question -------------------------------------------------------------
+// Same route, same guard rails: the question is answered from the facts plus the
+// ready answer, and any reply with a number not in them falls back to the ready
+// answer (lib/answers.ts).
+
+export const ANSWER_MAX_WORDS = 60;
+
+/** The ask request: the explain input plus today's date and the question. */
+export function parseAsk(body: unknown): AskInput | null {
+  const base = parseInput(body);
+  if (!base || !isObj(body)) return null;
+  const { clock: k, question: q } = body;
+  if (!isObj(k) || !isInt(k.month, 0, 1000) || !isInt(k.day, 1, 30)) return null;
+  if (typeof q !== "string" || !q.trim() || q.length > MAX_QUESTION_CHARS) return null;
+  return { ...base, clock: { month: k.month, day: k.day }, question: q.trim() };
+}
+
+export function askTemplate(input: AskInput, note: string): AskResult {
+  return { answer: templateAnswer(input), source: "template", note };
+}
+
+/** The facts for a question: the explain facts, today, the payout, and the ready answer. */
+export function askFacts(input: AskInput): string {
+  const { circle, clock } = input;
+  const won = circle.winners.includes(input.member.id);
+  return [
+    factSheet(input),
+    `Today: the ${dateLabel(clock)}`,
+    `Payout each person gets once: ${formatOMR(potValue(circle.contribution, circle.months))}`,
+    `Circle status: ${circle.status}, ${circle.winners.length} of ${circle.months} people paid so far`,
+    `The member ${won ? "has already got their payout" : "has not got their payout yet"}`,
+    `Reference answer (correct, same facts): ${templateAnswer(input)}`,
+  ].join("\n");
+}
+
+export const ASK_PROMPT = `You answer a member's question about their savings circle in a bank's app. This is a simulated demo with invented members.
+
+Use only the facts you are given. Never add a number, amount, date, percentage or name that is not in the facts, and never round or convert amounts: copy them exactly as written.
+
+Answer in one or two short sentences, at most 40 words, speaking to the member as "you". Start from the reference answer; you may reword it to fit the question better. If the facts do not answer the question, say you can only help with their circle: their payout, what they pay, their deposit, their risk score, or what happens if they are short. Never give financial advice.
+
+The readers may have basic English. Use short sentences and everyday words: say "payout", not "pot"; "we covered you", not "bridge cover". No jargon, no emoji, no exclamation marks.`;
+
+/** Accept the model's answer only if it is short and every number is in the facts. */
+export function checkAnswer(reply: unknown, facts: string): string | null {
+  if (!reply || typeof reply !== "object") return "the reply was not in the expected format";
+  const { answer } = reply as Record<string, unknown>;
+  if (typeof answer !== "string" || !answer.trim()) return "the reply was missing a text";
+  if (sentences(answer) > 2) return "the answer was more than two sentences";
+  if (answer.trim().split(/\s+/).length > ANSWER_MAX_WORDS) return "the answer was too long";
+  const known = new Set(numbers(facts));
+  const unknown = numbers(answer).filter((n) => !known.has(n));
+  if (unknown.length > 0) return `the reply used a number not in the facts (${unknown[0]})`;
+  return null;
+}

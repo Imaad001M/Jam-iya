@@ -204,6 +204,11 @@ fieldset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 /* The nudge reads as a message, set in the body face. */
 .nudge { margin: 0; max-width: 60ch; padding: var(--space-md) var(--space-lg); border-left: 2px solid var(--color-slate); font-size: var(--text-lg); line-height: 1.5; color: var(--color-ink); }
 
+/* Ask a question: tap-to-ask questions, then a field and its button on one line. */
+.ask-suggestions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin: 0; padding: 0; list-style: none; }
+.ask-form { display: flex; gap: var(--space-sm); max-width: 40rem; }
+.ask-form .input { flex: 1 1 auto; }
+
 /* Bank dashboard: headline figures; an at-risk count is the only red figure. */
 .stats > div { flex: 1 1 12rem; }
 .figure[data-alert] { color: var(--color-error); }
@@ -375,7 +380,7 @@ fieldset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 .finale-copy { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); }
 .finale-facts { justify-content: center; text-align: left; }
 .finale-tagline { align-items: center; font-size: clamp(2rem, 5vw, 3.2rem); }
-.finale-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); }
+.finale-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-sm); }
 .finale > * { animation: hiw-in var(--dur-long) var(--ease-out) both; }
 .finale > :nth-child(2) { animation-delay: 900ms; }
 .finale > :nth-child(3) { animation-delay: 1200ms; }
