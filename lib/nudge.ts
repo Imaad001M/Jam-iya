@@ -2,7 +2,7 @@
 // templates: always available, instant, and the fallback for the LLM layer.
 
 import { dateLabel, formatOMR, ordinalDay } from "./format.ts";
-import { BRIDGE_FEE_RATE, DAYS_IN_MONTH, DRAW_DAY } from "./rules.ts";
+import { DAYS_IN_MONTH, DRAW_DAY } from "./rules.ts";
 import type { BridgeAdvance, Circle, Clock, Member, Risk } from "./types.ts";
 
 const bandWord = { green: "low", amber: "medium", red: "high" } as const;
@@ -41,7 +41,7 @@ export function nudgeMessage(member: Member, circle: Circle, advance: BridgeAdva
   if (member.paydayDay > DRAW_DAY) {
     return {
       when: `Sent on the ${ordinalDay(DRAW_DAY - 2)}, 2 days before`,
-      text: `Hi ${first}, please keep ${amount} in your bank account for the ${draw}, as your salary comes later, on the ${pay}, and if you are short we cover you for a ${Math.round(BRIDGE_FEE_RATE * 100)}% fee.`,
+      text: `Hi ${first}, please keep ${amount} in your bank account for the ${draw}, since your salary comes on the ${pay}.`,
     };
   }
   return {
