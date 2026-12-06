@@ -15,7 +15,7 @@
 
 import { formatOMR, monthLabel, ordinalDay, roundOMR } from "./format.ts";
 import { YOU_ID, fillCircle } from "./matching.ts";
-import { hash, rng } from "./random.ts";
+import { hash, rng, scramble } from "./random.ts";
 import { DAYS_IN_MONTH, DRAW_DAY, bridgeFee, demoShortfall, depositFor, potValue } from "./rules.ts";
 import type { BridgeAdvance, Circle, Clock, Contribution, DemoEvent, DemoState, Member, Notification } from "./types.ts";
 
@@ -44,9 +44,9 @@ export function nextDraw(circle: Circle): { index: number; date: Clock } | null 
   return { index, date: { month: circle.startMonth + index, day: DRAW_DAY } };
 }
 
-/** A short code anyone can use to re-run a draw: the seed of the randomizer. */
+/** A short code anyone can use to re-run a draw: the randomizer's seed, scrambled (see lib/random.ts). */
 export function drawCode(circleId: string, index: number): string {
-  return hash(`${circleId}:draw:${index}`).toString(16).toUpperCase().padStart(8, "0");
+  return scramble(hash(`${circleId}:draw:${index}`)).toString(16).toUpperCase().padStart(8, "0");
 }
 
 /** Pick the winner of draw `index`: uniform among members who have not won yet. */

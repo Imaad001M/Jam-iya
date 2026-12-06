@@ -1,9 +1,10 @@
 // Check a payout: anyone with a draw code can run that draw again and see the
-// same person come out. The code is the seed of the randomizer, so the check
-// uses only the code and the list of people still waiting at that draw.
+// same person come out. The code is the randomizer's seed, scrambled (it can be
+// undone exactly), so the check uses only the code and the list of people
+// still waiting at that draw.
 
 import { DRAW_DAY } from "./rules.ts";
-import { seeded } from "./random.ts";
+import { seeded, unscramble } from "./random.ts";
 import { drawCode } from "./simulate.ts";
 import type { Circle, Clock, DemoState } from "./types.ts";
 
@@ -37,8 +38,8 @@ export function checkDraw(state: DemoState, raw: string): DrawCheck | null {
       if (drawCode(circle.id, index) !== code) continue;
       const before = circle.winners.slice(0, index);
       const pool = circle.memberIds.filter((id) => !before.includes(id));
-      // The code is the randomizer's seed, written in hexadecimal.
-      const roll = seeded(parseInt(code, 16))();
+      // The code is the randomizer's seed, scrambled: unscramble it to get the seed back.
+      const roll = seeded(unscramble(parseInt(code, 16)))();
       const pick = Math.floor(roll * pool.length);
       const winnerId = pool[pick];
       const recordedId = circle.winners[index];

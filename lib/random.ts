@@ -31,3 +31,30 @@ export function rng(key: string): () => number {
 export function pick<T>(items: readonly T[], next: () => number): T {
   return items[Math.floor(next() * items.length)];
 }
+
+// Draw codes: the seed, scrambled so the codes of one circle look nothing alike
+// (seeds of "circle-1:draw:0", ":1", ":2" are close together). The scramble
+// (MurmurHash3's finalizer) can be undone exactly, so a code still gives back
+// its seed and nothing else is needed to re-run the draw.
+
+/** Seed -> code number. Every 32-bit number maps to a different one. */
+export function scramble(n: number): number {
+  let h = n >>> 0;
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
+/** Code number -> seed: undoes scramble step by step, in reverse. */
+export function unscramble(n: number): number {
+  let h = n >>> 0;
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x7ed1b41d); // multiplicative inverse of 0xc2b2ae35
+  h ^= (h >>> 13) ^ (h >>> 26);
+  h = Math.imul(h, 0xa5cb9243); // multiplicative inverse of 0x85ebca6b
+  h ^= h >>> 16;
+  return h >>> 0;
+}
