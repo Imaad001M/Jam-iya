@@ -43,8 +43,16 @@ const plexArabic = IBM_Plex_Sans_Arabic({
 // switches right after hydration (lib/lang.ts).
 const LANG_SCRIPT = `try{if(localStorage.getItem("jamiya-lang")==="ar"){var d=document.documentElement;d.lang="ar";d.dir="rtl"}}catch(e){}`;
 
+// Shared links need a full address for the preview image: the live site on
+// Vercel, otherwise this machine.
+const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : `http://localhost:${process.env.PORT ?? 3000}`;
+
 export const metadata: Metadata = {
-  title: "Jam'iya, a bank-held savings circle",
+  metadataBase: new URL(SITE),
+  title: { default: "Jam'iya, a bank-held savings circle", template: "%s · Jam'iya" },
+  robots: { index: false, follow: false },
   description:
     "A rotating savings circle where the bank holds the pot, collects on payday and pays out on schedule.",
 };
