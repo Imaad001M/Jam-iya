@@ -217,7 +217,7 @@ export function JoinFlow({ aiOn = false }: { aiOn?: boolean }) {
             </p>
           ) : null}
 
-          <HowItWorks amount={amount} months={months} />
+          <HowItWorks amount={amount} months={months} employer={me?.employer} />
 
           {eligibility.allowed ? null : (
             <div className="result" data-allowed="false">

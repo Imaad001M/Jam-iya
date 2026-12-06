@@ -129,6 +129,10 @@ test("message previews and the employer pilot read in Arabic", async () => {
   for (const text of ["Hi", "a".repeat(200), "س".repeat(71)]) assertArabic(smsSizeLine(smsSize(text)));
   const aisha = DEMO_PROFILES.find((p) => p.key === "aisha")!.profile;
   assertArabic(aisha.employer!);
+  for (const n of [3, 6, 12]) {
+    assertArabic(`We find ${n} colleagues who chose the same. They only see your nickname.`);
+    assertArabic(`We find ${n} colleagues.`);
+  }
   assertArabic(translate("en", "Employer pilot: only colleagues at {x}, all paid on the {@d}.", { x: aisha.employer!, d: "25th" }));
   assertArabic(translate("en", "Only colleagues at {x}, all paid on the {@d}.", { x: aisha.employer!, d: "25th" }));
   // Aisha's whole circle, every sentence.

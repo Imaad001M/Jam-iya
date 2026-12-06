@@ -25,6 +25,7 @@ const NOUNS: Record<string, Forms> = {
   times: ["مرة واحدة", "مرتان", "{n} مرات", "{n} مرة"],
   circles: ["جمعية واحدة", "جمعيتان", "{n} جمعيات", "{n} جمعية"],
   characters: ["حرف واحد", "حرفان", "{n} أحرف", "{n} حرفاً"],
+  colleagues: ["زميل واحد", "زميلان", "{n} زملاء", "{n} زميلاً"],
   texts: ["رسالة نصية واحدة", "رسالتان نصيتان", "{n} رسائل نصية", "{n} رسالة نصية"],
 };
 
@@ -483,7 +484,9 @@ const PATTERNS: [string, string][] = [
 
   // How it works
   ["We find {#n} people who chose the same.", "نجد {n:people} اختاروا الشيء نفسه."],
+  ["We find {#n} colleagues who chose the same.", "نجد {n:colleagues} اختاروا الشيء نفسه."],
   ["We find {#n} people.", "نجد {n:people}."],
+  ["We find {#n} colleagues.", "نجد {n:colleagues}."],
   ["We pay for you, for a {p} fee.", "ندفع عنك مقابل رسوم {p}."],
   ["On the {@d}, everyone pays {$a}.", "يوم {d}، يدفع الجميع {a}."],
   ["On the {@d} of each month everyone pays {$a}, and 1 person gets {b}.", "يوم {d} من كل شهر يدفع الجميع {a}، ويستلم شخص واحد {b}."],

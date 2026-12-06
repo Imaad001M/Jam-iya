@@ -48,10 +48,10 @@ function turnOrder(n: number, seed: string): number[] {
   return order;
 }
 
-function buildFrames(n: number, amount: number, pot: number, deposit: number, order: number[]): Frame[] {
+function buildFrames(n: number, amount: number, pot: number, deposit: number, order: number[], who: string): Frame[] {
   const frames: Frame[] = [];
   for (let k = 1; k <= n; k++) {
-    frames.push({ kind: "fill", filled: k, ms: k === n ? 1400 : 260, caption: `We find ${n} people who chose the same.` });
+    frames.push({ kind: "fill", filled: k, ms: k === n ? 1400 : 260, caption: `We find ${n} ${who} who chose the same.` });
   }
   for (let r = 0; r < n; r++) {
     const fast = r >= 2;
@@ -81,12 +81,14 @@ function buildFrames(n: number, amount: number, pot: number, deposit: number, or
   return frames;
 }
 
-export function HowItWorks({ amount, months }: { amount: number; months: number }) {
+export function HowItWorks({ amount, months, employer }: { amount: number; months: number; employer?: string | null }) {
   const n = months;
+  // Employer pilot: everyone matched is a colleague.
+  const who = employer ? "colleagues" : "people";
   const pot = potValue(amount, months);
   const deposit = depositFor(amount);
   const order = useMemo(() => turnOrder(n, `how:${amount}:${n}`), [n, amount]);
-  const frames = useMemo(() => buildFrames(n, amount, pot, deposit, order), [n, amount, pot, deposit, order]);
+  const frames = useMemo(() => buildFrames(n, amount, pot, deposit, order, who), [n, amount, pot, deposit, order, who]);
   const shortSeat = order[1] === 1 ? 2 % n : 1; // someone who is not about to be paid, and not you
 
   const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -201,7 +203,7 @@ export function HowItWorks({ amount, months }: { amount: number; months: number 
 
       {reduced ? (
         <ol className="hiw-steps">
-          <li>{t(`We find ${n} people who chose the same. They only see your nickname.`)}</li>
+          <li>{t(`We find ${n} ${who} who chose the same. They only see your nickname.`)}</li>
           <li>{t(`On the ${drawDay}, everyone pays ${amountText}.`)}</li>
           <li>{t(`1 person gets ${potText}. Every month, a new person.`)}</li>
           <li>{t(`Short one month? We pay for you, for a ${fee} fee.`)}</li>
@@ -218,7 +220,7 @@ export function HowItWorks({ amount, months }: { amount: number; months: number 
       {reduced ? null : (
         <p className="visually-hidden">
           {t(
-            `We find ${n} people. On the ${drawDay} of each month everyone pays ${amountText}, and 1 person gets ${potText}. ` +
+            `We find ${n} ${who}. On the ${drawDay} of each month everyone pays ${amountText}, and 1 person gets ${potText}. ` +
               `If you are short one month, we pay for you, for a ${fee} fee. Everyone gets a turn, and your ${depositText} deposit comes back at the end.`,
           )}
         </p>
