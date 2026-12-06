@@ -31,20 +31,22 @@ export const SUGGESTED_QUESTIONS = [
 ];
 
 // First match wins, so the order matters: "short of my payout" is about being short.
-const TOPICS: [Topic, RegExp][] = [
-  ["short", /\b(short|cover|covered|can'?t pay|cannot pay|not enough|miss|late|bridge)\b/],
-  ["deposit", /\b(deposit|refund|guarantee)/],
-  ["risk", /\b(risk|score)\b/],
-  ["fee", /\b(fee|fees|cost|charge|interest)\b/],
-  ["names", /\b(name|names|nickname|anonymous|others|members)\b/],
-  ["draw", /\b(random|chosen|choose|pick|picked|fair|draw|code|order)\b/],
-  ["payout", /\b(payout|get paid|my turn|receive|win|won|get the money|when do i get)\b/],
-  ["pay", /\b(pay|paid|collect|take|how much|salary|amount|monthly)\b/],
+// Each topic has English words and Arabic ones (Arabic has no \b word edges in
+// JavaScript, so its words are matched as parts of words).
+const TOPICS: [Topic, RegExp, RegExp][] = [
+  ["short", /\b(short|cover|covered|can'?t pay|cannot pay|not enough|miss|late|bridge)\b/, /(ناقص|نقص|ينقص|غطي|تغطي|لا أستطيع|ما أقدر|متأخر|تأخر)/],
+  ["deposit", /\b(deposit|refund|guarantee)/, /(تأمين|التأمين|وديعة|عربون|استرداد|أسترد)/],
+  ["risk", /\b(risk|score)\b/, /(مخاطر|خطر|درجة|تقييم)/],
+  ["fee", /\b(fee|fees|cost|charge|interest)\b/, /(رسوم|رسم|تكلفة|فائدة|عمولة)/],
+  ["names", /\b(name|names|nickname|anonymous|others|members)\b/, /(اسم|أسماء|لقب|ألقاب|مجهول|الأعضاء|الآخرين)/],
+  ["draw", /\b(random|chosen|choose|pick|picked|fair|draw|code|order)\b/, /(عشوائي|قرعة|سحب|يختار|اختيار|عادل|عدل|رمز|ترتيب)/],
+  ["payout", /\b(payout|get paid|my turn|receive|win|won|get the money|when do i get)\b/, /(أستلم|استلم|دفعتي|دوري|أحصل|أقبض)/],
+  ["pay", /\b(pay|paid|collect|take|how much|salary|amount|monthly)\b/, /(أدفع|ادفع|دفع|كم|راتب|المبلغ|شهري|يخصم|خصم)/],
 ];
 
 export function topicOf(question: string): Topic {
   const q = question.toLowerCase();
-  return TOPICS.find(([, re]) => re.test(q))?.[0] ?? "other";
+  return TOPICS.find(([, en, ar]) => en.test(q) || ar.test(q))?.[0] ?? "other";
 }
 
 /** The ready answer: one to three short sentences, only facts from the circle. */

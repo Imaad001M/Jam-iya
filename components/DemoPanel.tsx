@@ -4,12 +4,14 @@
 // the next draw, a presenter switch to make you short at the next draw, and Reset.
 import { useEffect, useState } from "react";
 import { dateLabel } from "@/lib/format";
+import { useT } from "@/lib/lang";
 import { nextDrawDate, nothingToRun } from "@/lib/simulate";
 import { fastForward, getDemoState, resetDemo, setShortNextDraw, useDemo } from "@/lib/store";
 
 export function DemoPanel() {
   const state = useDemo();
   const [status, setStatus] = useState("");
+  const { t } = useT();
 
   // Clear the message after a moment; long enough to read aloud.
   useEffect(() => {
@@ -28,15 +30,15 @@ export function DemoPanel() {
     const added = after.notifications.slice(before);
     // The user's own newest message; money we covered comes first.
     const headline = added.find((n) => n.tone === "warn") ?? added.at(-1);
-    setStatus(`Now the ${dateLabel(after.clock)}. ${headline?.text ?? ""}`);
+    setStatus(`${t("Now the {@d}.", { d: dateLabel(after.clock) })} ${headline ? t(headline.text) : ""}`);
   }
 
   return (
-    <aside className="demo-panel" aria-label="Demo controls">
-      <span className="demo-badge" aria-hidden="true">Demo</span>
+    <aside className="demo-panel" aria-label={t("Demo controls")}>
+      <span className="demo-badge" aria-hidden="true">{t("Demo")}</span>
       <div className="flex flex-col">
-        <span className="demo-panel-label text-sm text-muted">Simulated date</span>
-        <span className="figure text-lg whitespace-nowrap">{dateLabel(state.clock)}</span>
+        <span className="demo-panel-label text-sm text-muted">{t("Simulated date")}</span>
+        <span className="figure text-lg whitespace-nowrap">{t(dateLabel(state.clock))}</span>
       </div>
       <div className="flex items-center gap-2">
         <button
@@ -44,10 +46,10 @@ export function DemoPanel() {
           className="btn btn-secondary"
           onClick={onFastForward}
           disabled={idle}
-          title={idle ? "Join a circle first" : `Jump to the ${dateLabel(nextDrawDate(state.clock))}`}
+          title={idle ? t("Join a circle first") : t("Jump to the {@d}", { d: dateLabel(nextDrawDate(state.clock)) })}
         >
           <span>
-            Fast-forward<span className="hide-sm"> to payout</span>
+            {t("Fast-forward")}<span className="hide-sm"> {t("to payout")}</span>
           </span>
         </button>
         {inCircle ? (
@@ -58,7 +60,7 @@ export function DemoPanel() {
               onChange={(e) => setShortNextDraw(e.target.checked)}
             />
             <span>
-              Short<span className="hide-sm"> next payout</span>
+              {t("Short")}<span className="hide-sm"> {t("next payout")}</span>
             </span>
           </label>
         ) : null}
@@ -67,11 +69,11 @@ export function DemoPanel() {
           className="btn btn-quiet"
           onClick={() => {
             resetDemo();
-            setStatus("Demo reset.");
+            setStatus(t("Demo reset."));
           }}
         >
           <span>
-            Reset<span className="hide-sm"> demo</span>
+            {t("Reset")}<span className="hide-sm"> {t("demo")}</span>
           </span>
         </button>
       </div>

@@ -4,12 +4,14 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/EmptyState";
 import { dateLabel } from "@/lib/format";
+import { useT } from "@/lib/lang";
 import { markNotificationsRead, useDemo, useHydrated } from "@/lib/store";
 
 export function Inbox() {
   const state = useDemo();
   const hydrated = useHydrated();
-  if (!hydrated) return <div className="skeleton h-64 w-full" aria-busy="true" aria-label="Loading" />;
+  const { t } = useT();
+  if (!hydrated) return <div className="skeleton h-64 w-full" aria-busy="true" aria-label={t("Loading")} />;
 
   const items = [...state.notifications].reverse();
   const unread = items.filter((n) => !n.read).length;
@@ -18,12 +20,12 @@ export function Inbox() {
     <section className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <h1>Inbox</h1>
-          <p className="text-muted">{unread > 0 ? `${unread} new` : "All read"}</p>
+          <h1>{t("Inbox")}</h1>
+          <p className="text-muted">{unread > 0 ? t("{#n} new", { n: unread }) : t("All read")}</p>
         </div>
         {unread > 0 ? (
           <button type="button" className="btn btn-secondary" onClick={markNotificationsRead}>
-            Mark all read
+            {t("Mark all read")}
           </button>
         ) : null}
       </div>
@@ -35,18 +37,18 @@ export function Inbox() {
             <li key={n.id} data-unread={!n.read || undefined} data-tone={n.tone}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="font-body text-md font-medium">
-                  {!n.read ? <span className="you-tag">New</span> : null} {n.title}
+                  {!n.read ? <span className="you-tag">{t("New")}</span> : null} {t(n.title)}
                 </h2>
-                <span className="text-sm text-muted">{dateLabel(n)}</span>
+                <span className="text-sm text-muted">{t(dateLabel(n))}</span>
               </div>
-              <p>{n.text}</p>
+              <p>{t(n.text)}</p>
               {n.title === "Circle finished" ? (
                 <Link href={`/circles/${n.circleId}`} className="row-link text-sm">
-                  View your circle summary
+                  {t("View your circle summary")}
                 </Link>
               ) : (
                 <Link href={`/circles/${n.circleId}`} className="row-link text-sm">
-                  Open circle
+                  {t("Open circle")}
                 </Link>
               )}
             </li>

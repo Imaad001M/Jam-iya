@@ -12,6 +12,7 @@
 // same captions as a list. A Pause button stops it at any time.
 import { useEffect, useMemo, useState } from "react";
 import { formatOMR, formatPercent, ordinalDay } from "@/lib/format";
+import { useT } from "@/lib/lang";
 import { rng } from "@/lib/random";
 import { BRIDGE_FEE_RATE, DRAW_DAY, depositFor, potValue } from "@/lib/rules";
 
@@ -107,14 +108,20 @@ export function HowItWorks({ amount, months }: { amount: number; months: number 
   const nextRound = frame.kind === "pay" ? round : frame.kind === "payout" ? round + 1 : 0;
   const short = nextRound === 1;
   const month = round >= 0 && round < n ? round + 1 : null;
+  const { t } = useT();
+  const amountText = formatOMR(amount);
+  const potText = formatOMR(pot);
+  const depositText = formatOMR(deposit);
+  const fee = formatPercent(BRIDGE_FEE_RATE);
+  const drawDay = ordinalDay(DRAW_DAY);
 
   return (
     <section className="hiw" aria-labelledby="hiw-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 id="hiw-heading">How your circle works</h3>
+        <h3 id="hiw-heading">{t("How your circle works")}</h3>
         {reduced ? null : (
           <button type="button" className="btn btn-quiet" onClick={() => setPlaying((p) => !p)} aria-pressed={!playing}>
-            {playing ? "Pause" : "Play"}
+            {playing ? t("Pause") : t("Play")}
           </button>
         )}
       </div>
@@ -123,7 +130,7 @@ export function HowItWorks({ amount, months }: { amount: number; months: number 
         {/* Jam'iya (the bank), holding the money in the middle */}
         <g className="hiw-bank">
           <rect x={BANK.x - 36} y={BANK.y - 13} width="72" height="26" rx="6" />
-          <text x={BANK.x} y={BANK.y + 4.5} textAnchor="middle">Jam’iya</text>
+          <text x={BANK.x} y={BANK.y + 4.5} textAnchor="middle">{t("Jam’iya")}</text>
         </g>
 
         {/* The pot in the middle: grows as money arrives, empties on payout */}
@@ -150,7 +157,7 @@ export function HowItWorks({ amount, months }: { amount: number; months: number 
             />
           );
         })}
-        <text className="hiw-you" x={CX} y={CY - R - 20} textAnchor="middle">You</text>
+        <text className="hiw-you" x={CX} y={CY - R - 20} textAnchor="middle">{t("You")}</text>
 
         {/* Contribution coins: from each seat (or the bank) to the middle */}
         {Array.from({ length: n }, (_, i) => {
@@ -189,30 +196,31 @@ export function HowItWorks({ amount, months }: { amount: number; months: number 
         })()}
 
         {/* The payout figure, drawn last so no coin ever covers it */}
-        <text className="hiw-pot-label" x={CX} y={CY + 4} textAnchor="middle">{formatOMR(pot)}</text>
+        <text className="hiw-pot-label" x={CX} y={CY + 4} textAnchor="middle">{t(potText)}</text>
       </svg>
 
       {reduced ? (
         <ol className="hiw-steps">
-          <li>We find {n} people who chose the same. They only see your nickname.</li>
-          <li>On the {ordinalDay(DRAW_DAY)}, everyone pays {formatOMR(amount)}.</li>
-          <li>1 person gets {formatOMR(pot)}. Every month, a new person.</li>
-          <li>Short one month? We pay for you, for a {formatPercent(BRIDGE_FEE_RATE)} fee.</li>
-          <li>Everyone gets a turn. Your {formatOMR(deposit)} deposit comes back.</li>
+          <li>{t(`We find ${n} people who chose the same. They only see your nickname.`)}</li>
+          <li>{t(`On the ${drawDay}, everyone pays ${amountText}.`)}</li>
+          <li>{t(`1 person gets ${potText}. Every month, a new person.`)}</li>
+          <li>{t(`Short one month? We pay for you, for a ${fee} fee.`)}</li>
+          <li>{t(`Everyone gets a turn. Your ${depositText} deposit comes back.`)}</li>
         </ol>
       ) : (
         <div className="hiw-caption">
-          <span className="text-sm text-muted">{month ? `Month ${month} of ${n}` : " "}</span>
-          <p key={frame.caption} className="hiw-line">{frame.caption}</p>
+          <span className="text-sm text-muted">{month ? t("Month {#a} of {#b}", { a: month, b: n }) : " "}</span>
+          <p key={frame.caption} className="hiw-line">{t(frame.caption)}</p>
         </div>
       )}
 
       {/* The whole story at once, for screen readers */}
       {reduced ? null : (
         <p className="visually-hidden">
-          We find {n} people. On the {ordinalDay(DRAW_DAY)} of each month everyone pays {formatOMR(amount)}, and 1 person
-          gets {formatOMR(pot)}. If you are short one month, we pay for you, for a {formatPercent(BRIDGE_FEE_RATE)} fee. Everyone gets a turn, and
-          your {formatOMR(deposit)} deposit comes back at the end.
+          {t(
+            `We find ${n} people. On the ${drawDay} of each month everyone pays ${amountText}, and 1 person gets ${potText}. ` +
+              `If you are short one month, we pay for you, for a ${fee} fee. Everyone gets a turn, and your ${depositText} deposit comes back at the end.`,
+          )}
         </p>
       )}
     </section>

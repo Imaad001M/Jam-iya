@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useT } from "@/lib/lang";
 import { useDemo } from "@/lib/store";
 
 const links = [
@@ -17,14 +18,15 @@ function isActive(href: string, pathname: string | null) {
 
 /** The links themselves. With no pathname (the prerendered shell) nothing is marked active. */
 export function NavList({ pathname = null, unread = 0 }: { pathname?: string | null; unread?: number }) {
+  const { t } = useT();
   return (
     <ul className="flex items-center gap-1 overflow-x-auto">
       {links.map(({ href, label }) => (
         <li key={href}>
           <Link href={href} className="nav-link" aria-current={isActive(href, pathname) ? "page" : undefined}>
-            {label}
+            {t(label)}
             {href === "/notifications" && unread > 0 ? (
-              <span className="count" aria-label={`${unread} unread`}>
+              <span className="count" aria-label={t("{#n} unread", { n: unread })}>
                 {unread}
               </span>
             ) : null}
