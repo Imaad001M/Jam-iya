@@ -5,6 +5,13 @@
 // The site's fonts (Fraunces, Figtree) are fetched from Google Fonts when the
 // image is built. If that fails or is slow, the image is built with the
 // default font instead, so the build never breaks.
+//
+// The Arabic tagline is a picture (assets/og-tagline-ar.png): the image
+// library cannot read Noto Naskh Arabic, the welcome page's font, and lays
+// text out left to right only. The picture was drawn by a browser in that
+// font, weight 600, in Omani Gold, at three times the size used here.
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { BRAND, Mark } from "./brand";
 
@@ -17,7 +24,8 @@ const LINE = "A savings circle the bank holds for you.";
 // Every letter each font must carry (Google sends only these).
 const TAGLINE_EN = "Good Things Go Around.";
 const TAGLINE_AR = "الخير يدور.";
-const AR_WORDS = ["الخير", "يدور"]; // first word, second word
+// The Arabic tagline picture: 502 x 204 pixels, drawn at 120px, shown at 40px.
+const AR_IMAGE = { width: 502 / 3, height: 204 / 3 };
 const DISPLAY_TEXT = `${HEADLINE} ${TAGLINE_EN} Jam'iya`;
 const BODY_TEXT = `${LINE} Demo with simulated data`;
 const FONT_TIMEOUT_MS = 4000;
@@ -37,16 +45,25 @@ async function googleFont(family: string, weight: number, text: string): Promise
   }
 }
 
+/** The Arabic tagline picture as base64. Null if the file is missing. */
+async function arabicTagline(): Promise<string | null> {
+  "use cache"; // read once at build
+  try {
+    return await readFile(join(process.cwd(), "assets/og-tagline-ar.png"), "base64");
+  } catch {
+    return null;
+  }
+}
+
 export default async function OpenGraphImage() {
   const [display, body, arabic] = await Promise.all([
     googleFont("Fraunces", 600, DISPLAY_TEXT),
     googleFont("Figtree", 500, BODY_TEXT),
-    googleFont("IBM Plex Sans Arabic", 600, TAGLINE_AR),
+    arabicTagline(),
   ]);
   const fonts = [
     ...(display ? [{ name: "Fraunces", data: display, weight: 600 as const }] : []),
     ...(body ? [{ name: "Figtree", data: body, weight: 500 as const }] : []),
-    ...(arabic ? [{ name: "IBM Plex Sans Arabic", data: arabic, weight: 600 as const }] : []),
   ];
 
   const picture = (
@@ -89,24 +106,17 @@ export default async function OpenGraphImage() {
             }}
           >
             <span style={{ fontFamily: "Fraunces", fontSize: 40, fontWeight: 600, color: BRAND.ivory }}>{TAGLINE_EN}</span>
-            {/* The image library lays text out left to right only, so the Arabic
-                words are placed by hand in reading order from the right:
-                the full stop, then "يدور", then "الخير". */}
-            <div style={{ display: "flex", alignItems: "baseline", gap: 14, fontFamily: "IBM Plex Sans Arabic", fontSize: 40, fontWeight: 600, color: BRAND.gold }}>
-              <span style={{ display: "flex" }}>
-                <span>.</span>
-                <span>{AR_WORDS[1]}</span>
-              </span>
-              <span>{AR_WORDS[0]}</span>
-            </div>
+            {arabic ? (
+              <img src={`data:image/png;base64,${arabic}`} width={AR_IMAGE.width} height={AR_IMAGE.height} alt={TAGLINE_AR} />
+            ) : null}
           </div>
         </div>
       </div>
   );
 
   // A font the image library cannot read must not break the build: try with
-  // every font, then without the Arabic one, then with the default font only.
-  const attempts = [fonts, fonts.filter((f) => f.name !== "IBM Plex Sans Arabic"), []];
+  // the site's fonts, then with the default font only.
+  const attempts = [fonts, []];
   for (const set of attempts) {
     try {
       const png = await new ImageResponse(picture, { ...size, fonts: set.length ? set : undefined }).arrayBuffer();
