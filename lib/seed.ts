@@ -22,6 +22,9 @@ export function createSeed(): DemoState {
  * Ready-made sign-ups for presenting. Invented people; the credit score is what
  * the simulated bureau returns for them.
  */
+// The employer pilot's made-up employer. Not a real company.
+export const PILOT_EMPLOYER = "Waha Trading";
+
 export const DEMO_PROFILES: { key: string; label: string; profile: Profile; shows: string }[] = [
   {
     key: "maryam",
@@ -61,6 +64,13 @@ export const DEMO_PROFILES: { key: string; label: string; profile: Profile; show
     label: "Khalid",
     shows: "No credit score, paid on the 29th",
     profile: { name: "Khalid Al Siyabi", monthlyIncome: 600, paydayDay: 29, creditScore: null },
+  },
+  {
+    // The employer pilot: matched only with colleagues, everyone paid on the 25th.
+    key: "aisha",
+    label: "Aisha",
+    shows: "Employer pilot: matched with colleagues",
+    profile: { name: "Aisha Al Rawahi", monthlyIncome: 850, paydayDay: 25, creditScore: 680, employer: PILOT_EMPLOYER },
   },
 ];
 

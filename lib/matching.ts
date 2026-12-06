@@ -40,6 +40,7 @@ export function signUp(state: DemoState, profile: Profile): DemoState {
     paydayDay: profile.paydayDay,
     creditScore: profile.creditScore,
     history: { onTime: 0, late: 0, missed: 0 },
+    employer: profile.employer?.trim() || null,
   };
   const members = existing ? state.members.map((m) => (m.isYou ? member : m)) : [...state.members, member];
   return { ...state, members };
@@ -86,6 +87,9 @@ export function joinCircle(state: DemoState, contribution: number, months: numbe
     createdMonth: state.clock.month,
     startMonth: null,
     winners: [],
+    // Employer pilot: match only colleagues, all paid on your payday.
+    employer: me.employer ?? null,
+    payday: me.employer ? me.paydayDay : null,
   };
   const circle = { ...draft, aliases: { [me.id]: aliasFor(draft, 0) } };
   const event = {
@@ -104,14 +108,18 @@ export function makeApplicant(circle: Circle, index: number): Member {
   const income = Math.max(Math.ceil((minIncome * (1.05 + next() * 1.4)) / 10) * 10, 450 + Math.floor(next() * 12) * 50);
   const thin = next() < 0.2;
   const late = next() < 0.6 ? 0 : Math.floor(next() * 4);
+  const payday = pick(PAYDAYS, next);
+  // Employer pilot: a colleague at the same employer, paid on the same day.
+  const pilot = circle.employer ? { employer: circle.employer, paydayDay: circle.payday ?? payday } : null;
   return {
     id: `${circle.id}-m${index}`,
     isYou: false,
     name: null,
     monthlyIncome: income,
-    paydayDay: pick(PAYDAYS, next),
+    paydayDay: pilot ? pilot.paydayDay : payday,
     creditScore: thin ? null : 520 + Math.floor(next() * 330),
     history: { onTime: thin ? Math.floor(next() * 3) : 3 + Math.floor(next() * 12), late, missed: 0 },
+    ...(pilot ? { employer: pilot.employer } : {}),
   };
 }
 

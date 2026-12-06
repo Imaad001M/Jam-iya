@@ -123,3 +123,18 @@ test("the suggested questions, asked in Arabic, find the same topics", async () 
   assert.equal(topicOf("هل توجد رسوم؟"), "fee");
   assert.equal(topicOf("ما الطقس اليوم؟"), "other");
 });
+
+test("message previews and the employer pilot read in Arabic", async () => {
+  const { smsSize, smsSizeLine } = await import("./messages.ts");
+  for (const text of ["Hi", "a".repeat(200), "س".repeat(71)]) assertArabic(smsSizeLine(smsSize(text)));
+  const aisha = DEMO_PROFILES.find((p) => p.key === "aisha")!.profile;
+  assertArabic(aisha.employer!);
+  assertArabic(translate("en", "Employer pilot: only colleagues at {x}, all paid on the {@d}.", { x: aisha.employer!, d: "25th" }));
+  assertArabic(translate("en", "Only colleagues at {x}, all paid on the {@d}.", { x: aisha.employer!, d: "25th" }));
+  // Aisha's whole circle, every sentence.
+  let s = joinCircle(signUp(createSeed(), aisha), 50, 6).state;
+  for (let i = 0; i < 6; i++) {
+    s = advanceToNextDraw(s);
+    for (const en of sentencesFrom(s)) assertArabic(en);
+  }
+});

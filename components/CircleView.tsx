@@ -10,10 +10,11 @@ import { AskBox } from "@/components/AskBox";
 import { Avatar } from "@/components/Avatar";
 import { CircleStatusChip, RiskChip, YouTag } from "@/components/Chips";
 import { EmptyState } from "@/components/EmptyState";
+import { MessagePreview } from "@/components/MessagePreview";
 import { Finale } from "@/components/ThankYou";
 import { Ring, SeatKey } from "@/components/Ring";
 import { circleSeats } from "@/components/view";
-import { circleTitle, dateLabel, formatOMR, formatPercent } from "@/lib/format";
+import { circleTitle, dateLabel, formatOMR, formatPercent, ordinalDay } from "@/lib/format";
 import { arNoun } from "@/lib/i18n";
 import { useT } from "@/lib/lang";
 import { YOU_ID } from "@/lib/matching";
@@ -56,6 +57,11 @@ export function CircleView({ circleId }: { circleId: string }) {
           {t("Your payout: {$a}.", { a: formatOMR(potValue(circle.contribution, circle.months)) })} {t("Your nickname:")}{" "}
           <span className="text-maroon font-medium">{t(circle.aliases[YOU_ID])}</span>
         </p>
+        {circle.employer ? (
+          <p className="text-sm text-muted">
+            {t("Employer pilot: only colleagues at {x}, all paid on the {@d}.", { x: circle.employer, d: ordinalDay(circle.payday ?? me.paydayDay) })}
+          </p>
+        ) : null}
       </header>
 
       {circle.status === "forming" ? <WaitingRoom circle={circle} /> : <Running state={state} circle={circle} me={me} />}
@@ -401,6 +407,7 @@ function YourPosition({
             <p className="text-sm text-muted">{t(nudge.when)}.</p>
           </div>
           <blockquote className="nudge" aria-live="polite">{text.nudge}</blockquote>
+          <MessagePreview text={text.nudge} />
         </div>
       ) : null}
     </section>

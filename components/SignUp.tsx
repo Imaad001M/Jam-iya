@@ -21,6 +21,7 @@ export function SignUp() {
   const [income, setIncome] = useState("800");
   const [payday, setPayday] = useState("25");
   const [bureau, setBureau] = useState("good");
+  const [employer, setEmployer] = useState("");
   const [tried, setTried] = useState(false);
   const { t } = useT();
 
@@ -47,7 +48,7 @@ export function SignUp() {
     setTried(true);
     if (!valid) return;
     const score = BUREAU_RESULTS.find((b) => b.key === bureau)?.score ?? null;
-    finish({ name: name.trim(), monthlyIncome: incomeN, paydayDay: paydayN, creditScore: score });
+    finish({ name: name.trim(), monthlyIncome: incomeN, paydayDay: paydayN, creditScore: score, employer: employer.trim() || null });
   }
 
   const show = (field: keyof typeof errors) => (tried ? errors[field] : "");
@@ -111,6 +112,11 @@ export function SignUp() {
               ))}
             </select>
             <p id="su-bureau-help" className="help" />
+          </div>
+          <div className="field">
+            <label htmlFor="su-employer">{t("Where you work (optional)")}</label>
+            <input id="su-employer" className="input" value={employer} onChange={(e) => setEmployer(e.target.value)} autoComplete="organization" aria-describedby="su-employer-help" />
+            <p id="su-employer-help" className="help">{t("Employer pilot: we match you only with colleagues paid on your payday.")}</p>
           </div>
           <div className="sm:col-span-2">
             <button type="submit" className="btn btn-primary">{t("Sign up")}</button>

@@ -17,6 +17,7 @@ export type Member = {
   paydayDay: number; // day of month salary lands, 1-30
   creditScore: number | null; // 300-900 simulated; null = thin-file (no history)
   history: History;
+  employer?: string | null; // employer pilot: where they work (verified by the employer, simulated)
 };
 
 /** What a person enters at sign-up. The credit score comes from the simulated bureau. */
@@ -25,6 +26,7 @@ export type Profile = {
   monthlyIncome: number;
   paydayDay: number;
   creditScore: number | null;
+  employer?: string | null; // optional: joins the employer pilot
 };
 
 export type CircleStatus = "forming" | "active" | "complete";
@@ -39,6 +41,8 @@ export type Circle = {
   createdMonth: number;
   startMonth: number | null; // month of the first draw, set when the circle fills
   winners: string[]; // index = draw number; who received the pot
+  employer?: string | null; // employer pilot: everyone works here
+  payday?: number | null; // employer pilot: the payday everyone shares
 };
 
 export type Contribution = {

@@ -39,11 +39,12 @@ The AI text is only shown if it arrives within 4 seconds and every number in it 
 4. **Finding people**: nicknames fill the seats one by one. When all 6 are found the circle starts, the deposit is taken and the Inbox gets a message.
 5. **Fast-forward to payout**: the countdown hits zero, names cycle and land on who gets paid, with a draw code.
 6. Tick **Short next payout**, then **Fast-forward** again: Faisal is OMR 30 short, **We covered you** (fee OMR 0.6), and his risk goes from 25 (low) to 30 (medium), with every reason listed.
-7. **Fast-forward** once more: the money is paid back on payday and the Inbox says so. Tap **When do I get paid?** under **Ask a question** for an answer built from this circle. **My circles** now shows **Your record**: paid in full, covered, paid back.
+7. **Fast-forward** once more: the money is paid back on payday and the Inbox says so. Under **Your reminder**, open **See it as a message** for the reminder as a text message (with its length: 160 characters fit in one, 70 in Arabic) and on WhatsApp. It is a preview only; nothing is sent. Tap **When do I get paid?** under **Ask a question** for an answer built from this circle. **My circles** now shows **Your record**: paid in full, covered, paid back.
 8. Under **Payouts**, tap a draw code (or **Check a payout**): the draw runs again from the code alone, step by step, and lands on the same person as the record.
 9. Tap **عربي** in the top bar: every screen, message and answer switches to Arabic, right to left. Tap **English** to switch back. The choice is kept after a refresh and after Reset demo.
 10. Tap **Bank view** in the demo panel: deposits held, cover fees earned, what is still to be paid back, circles at risk and why, and the people with no credit score building a record. Members never see this page.
-11. Keep fast-forwarding until the last payout. The circle page turns into a **thank-you**: the ring lights up, what you paid and got, the deposit back, and "Good Things Go Around." in English and Arabic.
+11. **Employer pilot**: sign up as **Aisha Al Rawahi** (or fill **Where you work** on your own profile). Join shows **Only colleagues at Waha Trading, all paid on the 25th**; everyone matched works there and shares her payday. Waha Trading is made up.
+12. Keep fast-forwarding until the last payout. The circle page turns into a **thank-you**: the ring lights up, what you paid and got, the deposit back, and "Good Things Go Around." in English and Arabic.
 
 ## Where things are
 
@@ -56,6 +57,8 @@ The AI text is only shown if it arrives within 4 seconds and every number in it 
 - `lib/answers.ts`: the ready answers for "Ask a question" on the circle page
 - `lib/bank.ts`: the bank's figures, shown on `/bank` (opened from the demo panel, for the pitch)
 - `suggestAmount` in `lib/rules.ts`: the best-fit amount on Join: the largest amount that keeps everything you pay at 10% of salary or less
+- `lib/messages.ts`, `components/MessagePreview.tsx`: the reminder as a text message and on WhatsApp, with the text-message length rules
+- Employer pilot: `employer` on the profile and the circle; `makeApplicant` in `lib/matching.ts` matches colleagues on the same payday
 - `lib/check.ts`: Check a payout (`/check`): re-runs a draw from its code
 - `lib/i18n.ts`: the Arabic version. Every sentence is built in English, then matched to its Arabic. Anything without an Arabic line stays in English, so nothing breaks; `lib/i18n.test.ts` runs whole circles and fails on any English left over. `lib/lang.ts` keeps the chosen language
 - `lib/explain.ts`, `app/api/explain/route.ts`: the optional AI layer and its guard rails (risk text, reminder, and answers to questions)

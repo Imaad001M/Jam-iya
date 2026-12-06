@@ -210,6 +210,13 @@ export function JoinFlow({ aiOn = false }: { aiOn?: boolean }) {
             </div>
           </dl>
 
+          {me?.employer ? (
+            <p className="suggest-note">
+              <span className="font-medium">{t("Employer pilot")}</span>
+              <span>{t("Only colleagues at {x}, all paid on the {@d}.", { x: me.employer, d: ordinalDay(me.paydayDay) })}</span>
+            </p>
+          ) : null}
+
           <HowItWorks amount={amount} months={months} />
 
           {eligibility.allowed ? null : (

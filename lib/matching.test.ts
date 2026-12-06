@@ -87,3 +87,26 @@ test("only the offered amounts and periods can be joined", () => {
   assert.equal(joinCircle(s, Number.NaN, 6).circleId, null);
   assert.ok(joinCircle(s, 50, 6).circleId);
 });
+
+test("employer pilot: matched only with colleagues who share your payday", () => {
+  const aisha = DEMO_PROFILES.find((p) => p.key === "aisha")!.profile;
+  const { state, circleId } = joinCircle(signUp(createSeed(), aisha), 50, 6);
+  const full = fillCircle(state, circleId!);
+  const circle = full.circles.find((c) => c.id === circleId)!;
+  assert.equal(circle.status, "active");
+  assert.equal(circle.employer, aisha.employer);
+  assert.equal(circle.payday, aisha.paydayDay);
+  for (const id of circle.memberIds) {
+    const m = full.members.find((x) => x.id === id)!;
+    assert.equal(m.employer, aisha.employer, `${id} works at the same employer`);
+    assert.equal(m.paydayDay, aisha.paydayDay, `${id} is paid on the same day`);
+  }
+});
+
+test("without an employer, matching is open as before", () => {
+  const faisal = DEMO_PROFILES.find((p) => p.key === "faisal")!.profile;
+  const { state, circleId } = joinCircle(signUp(createSeed(), faisal), 50, 6);
+  const circle = fillCircle(state, circleId!).circles.find((c) => c.id === circleId)!;
+  assert.equal(circle.employer, null);
+  assert.equal(circle.payday, null);
+});

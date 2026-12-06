@@ -69,6 +69,12 @@ export function MyCircles() {
             <dt>{t("Credit score")}</dt>
             <dd className="figure text-xl">{me.creditScore ?? t("None yet")}</dd>
           </div>
+          {me.employer ? (
+            <div>
+              <dt>{t("Employer pilot")}</dt>
+              <dd className="figure text-xl">{t(me.employer)}</dd>
+            </div>
+          ) : null}
         </dl>
       </section>
 

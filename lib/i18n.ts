@@ -24,6 +24,8 @@ const NOUNS: Record<string, Forms> = {
   days: ["يوم واحد", "يومان", "{n} أيام", "{n} يوماً"],
   times: ["مرة واحدة", "مرتان", "{n} مرات", "{n} مرة"],
   circles: ["جمعية واحدة", "جمعيتان", "{n} جمعيات", "{n} جمعية"],
+  characters: ["حرف واحد", "حرفان", "{n} أحرف", "{n} حرفاً"],
+  texts: ["رسالة نصية واحدة", "رسالتان نصيتان", "{n} رسائل نصية", "{n} رسالة نصية"],
 };
 
 /** "6 months" in Arabic: the number with its noun in the right form. */
@@ -94,6 +96,7 @@ const WORDS: Record<string, string> = {
   "Khalid Al Siyabi": "خالد السيابي",
   "Maryam": "مريم",
   "Faisal": "فيصل",
+  "Aisha": "عائشة",
   "Priya": "بريا",
   "Fatma": "فاطمة",
   "Salim": "سالم",
@@ -371,6 +374,17 @@ const WORDS: Record<string, string> = {
   "Payment records: people with no credit score build one, and the bank can offer them more.": "سجلات الدفع: من ليست لديه درجة ائتمانية يبني سجلاً، ويستطيع البنك أن يقدّم له المزيد.",
   "Back to the app": "العودة إلى التطبيق",
   "It is the smallest amount.": "هذا أصغر مبلغ.",
+  "See it as a message": "شاهدها كرسالة",
+  "Preview only. Nothing is sent in this demo.": "معاينة فقط. لا يُرسل شيء في هذا العرض.",
+  "Text message": "رسالة نصية",
+  WhatsApp: "واتساب",
+  "No length limit": "بلا حد للطول",
+  "Aisha Al Rawahi": "عائشة الرواحي",
+  "Employer pilot: matched with colleagues": "تجربة جهة العمل: مع زملائها فقط",
+  "Waha Trading": "الواحة للتجارة",
+  "Where you work (optional)": "جهة عملك (اختياري)",
+  "Employer pilot: we match you only with colleagues paid on your payday.": "تجربة جهة العمل: نجمعك فقط مع زملاء يتقاضون رواتبهم في يوم راتبك.",
+  "Employer pilot": "تجربة جهة العمل",
 };
 
 // --- Sentences with numbers, amounts, dates or names ---------------------------
@@ -378,6 +392,8 @@ const WORDS: Record<string, string> = {
 // before the ones that start with an open capture.
 
 const PATTERNS: [string, string][] = [
+  ["{#c} characters, 1 text message", "{c:characters}، رسالة نصية واحدة"],
+  ["{#c} characters, {#m} text messages", "{c:characters}، {m:texts}"],
   // Titles and short lines
   ["{$a} a month for {#n} months", "{a} شهرياً لمدة {n:months}"],
   ["{#n} months", "{n:months}"],
@@ -544,6 +560,8 @@ const PATTERNS: [string, string][] = [
 
   // Last: patterns that start with an open capture
   ["Now the {@d}.", "اليوم: {d}."],
+  ["Employer pilot: only colleagues at {x}, all paid on the {@d}.", "تجربة جهة العمل: زملاء من {x} فقط، وكلهم يتقاضون رواتبهم يوم {d}."],
+  ["Only colleagues at {x}, all paid on the {@d}.", "زملاء من {x} فقط، وكلهم يتقاضون رواتبهم يوم {d}."],
   ["On the {@d}.", "يوم {d}."],
   ["On the {@d}", "يوم {d}"],
   ["{$a} is {p} of your salary", "{a} تساوي {p} من راتبك"],

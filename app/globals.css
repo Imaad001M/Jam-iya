@@ -441,3 +441,15 @@ fieldset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 .bank-risk { display: flex; flex-direction: column; gap: var(--space-md); margin: 0; padding: 0; list-style: none; }
 .bank-risk > li { display: flex; flex-direction: column; gap: var(--space-xs); padding-block: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
 .bank-risk ul { display: flex; flex-direction: column; gap: var(--space-3xs); margin: 0; padding: 0; list-style: none; }
+
+/* Message previews: the reminder as a text message and on WhatsApp. Two quiet
+   screens side by side; the bubble is the only fill. */
+.msg-previews { display: grid; gap: var(--space-lg); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 48rem) { .msg-previews { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.msg-preview { display: flex; flex-direction: column; gap: var(--space-xs); margin: 0; min-width: 0; }
+.msg-preview figcaption { font-size: var(--text-sm); font-weight: 500; color: var(--color-ink); }
+.msg-screen { display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-paper-2); box-shadow: var(--shadow-card); }
+.msg-from { margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); }
+.msg-bubble { margin: 0; max-width: 34ch; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-card); border-start-start-radius: var(--space-2xs); background: var(--color-paper-3); color: var(--color-ink); line-height: 1.45; overflow-wrap: break-word; }
+.msg-preview[data-kind="whatsapp"] .msg-screen { background: var(--color-paper-3); }
+.msg-preview[data-kind="whatsapp"] .msg-bubble { background: var(--color-paper); box-shadow: var(--shadow-card); }
