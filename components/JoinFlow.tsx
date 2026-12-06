@@ -20,6 +20,7 @@ import {
   depositFor,
   firstBlock,
   potValue,
+  suggestAmount,
 } from "@/lib/rules";
 import { joinNewCircle, useDemo, useHydrated } from "@/lib/store";
 
@@ -56,6 +57,8 @@ export function JoinFlow({ aiOn = false }: { aiOn?: boolean }) {
   const check = (a: number) => checkEligibility(me, a, paying);
   const anyAllowed = (a: number) => check(a).allowed;
   const eligibility = amount !== null && months !== null ? check(amount) : null;
+  // Best fit: the largest amount that keeps everything you pay at 10% of salary or less.
+  const suggestion = suggestAmount(me, paying);
 
   function accept() {
     if (amount === null || months === null) return;
@@ -104,12 +107,33 @@ export function JoinFlow({ aiOn = false }: { aiOn?: boolean }) {
               </span>
             )}
           </legend>
+          {suggestion ? (
+            <div className="suggest-note" id="best-fit">
+              <p className="font-medium">
+                {t("Best fit for you: {$a} a month", { a: formatOMR(suggestion.amount) })}
+              </p>
+              <ul>
+                {suggestion.reasons.map((r) => (
+                  <li key={r}>{t(r)}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           <div className="option-grid">
             {AMOUNT_OPTIONS.map((a) => {
               const ok = anyAllowed(a);
+              const best = suggestion?.amount === a;
               return (
-                <label key={a} className="option" data-blocked={!ok || undefined}>
-                  <input type="radio" name="amount" value={a} checked={amount === a} onChange={() => { setAmount(a); setMonths(null); }} />
+                <label key={a} className="option" data-blocked={!ok || undefined} data-best={best || undefined}>
+                  <input
+                    type="radio"
+                    name="amount"
+                    value={a}
+                    checked={amount === a}
+                    onChange={() => { setAmount(a); setMonths(null); }}
+                    aria-describedby={best ? "best-fit" : undefined}
+                  />
+                  {best ? <span className="you-tag best-tag">{t("Best fit for you")}</span> : null}
                   <span className="figure text-xl whitespace-nowrap">{t(formatOMR(a))}</span>
                   {ok ? (
                     <span className="text-sm text-muted">

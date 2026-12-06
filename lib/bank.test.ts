@@ -36,7 +36,7 @@ test("deposits, collections, bridge revenue and at-risk follow the run", () => {
   b = bankSummary(s);
   assert.equal(b.circlesAtRisk, 1);
   assert.ok(b.advanceRevenue > 0);
-  assert.match(b.health[0].reasons[0], /bridge cover to repay/);
+  assert.match(b.health[0].reasons[0], /to pay back/);
 
   s = advanceToNextDraw(s);
   b = bankSummary(s);

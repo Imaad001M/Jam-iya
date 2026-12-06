@@ -1,7 +1,8 @@
 "use client";
 
 // Floating demo controls, on every screen, marked with a gold "Demo" badge: the simulated date, Fast-forward to
-// the next draw, a presenter switch to make you short at the next draw, and Reset.
+// the next draw, a presenter switch to make you short at the next draw, the bank's view (for the pitch), and Reset.
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { dateLabel } from "@/lib/format";
 import { useT } from "@/lib/lang";
@@ -64,6 +65,11 @@ export function DemoPanel() {
             </span>
           </label>
         ) : null}
+        <Link href="/bank" className="btn btn-quiet">
+          <span>
+            {t("Bank")}<span className="hide-sm"> {t("view")}</span>
+          </span>
+        </Link>
         <button
           type="button"
           className="btn btn-quiet"

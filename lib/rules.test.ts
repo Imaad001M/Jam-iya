@@ -175,3 +175,27 @@ test("the 40% cap counts what you already pay in other circles", () => {
   assert.equal(checkEligibility(p, 100, 200).allowed, true); // 300 of 360
   assert.equal(checkEligibility(p, 10, 360).allowed, false);
 });
+
+test("best fit: the largest amount that keeps everything you pay at 10% of salary or less", async () => {
+  const { suggestAmount } = await import("./rules.ts");
+  const { DEMO_PROFILES } = await import("./seed.ts");
+  const p = (key: string) => DEMO_PROFILES.find((d) => d.key === key)!.profile;
+  const faisal = suggestAmount(p("faisal"))!; // salary 900: 10% is 90
+  assert.equal(faisal.amount, 50);
+  assert.deepEqual(faisal.reasons, [
+    "OMR 50 is 5.6% of your salary.",
+    "We suggest keeping it to 10% or less, so your risk score stays lower.",
+    "It leaves you OMR 310 under your limit.",
+  ]);
+  assert.equal(suggestAmount(p("salim"))!.amount, 30); // salary 400: 10% is 40
+  assert.equal(suggestAmount(p("maryam"))!.amount, 100); // salary 1,400: 10% is 140
+  assert.equal(suggestAmount(p("fatma")), null, "score too low: nothing to suggest");
+  // What you already pay counts: Faisal paying OMR 50 elsewhere has OMR 40 left under 10%.
+  const again = suggestAmount(p("faisal"), 50)!;
+  assert.equal(again.amount, 30);
+  assert.match(again.reasons[0], /With the OMR 50 you already pay, you would pay OMR 80 a month, 8.9% of your salary/);
+  // A small salary: even OMR 10 is over 10%, so the smallest amount.
+  const small = suggestAmount({ monthlyIncome: 80, creditScore: 700 })!;
+  assert.equal(small.amount, 10);
+  assert.match(small.reasons[1], /smallest amount/);
+});

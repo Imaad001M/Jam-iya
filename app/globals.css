@@ -429,3 +429,15 @@ fieldset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 
 .seat-list > li[data-picked] { background: var(--color-paper); }
 .check-verdict { font-size: var(--text-lg); font-weight: 500; color: var(--color-success); }
 .check-verdict[data-match="false"] { color: var(--color-error); }
+
+/* Join: the best-fit amount, and why. */
+.suggest-note { display: flex; flex-direction: column; gap: var(--space-2xs); max-width: 40rem; padding: var(--space-md) var(--space-lg); border-inline-start: 2px solid var(--color-maroon); background: var(--color-paper-2); border-radius: var(--radius-control); border-start-start-radius: 0; border-end-start-radius: 0; }
+.suggest-note ul { display: flex; flex-direction: column; gap: var(--space-3xs); margin: 0; padding: 0; list-style: none; color: var(--color-muted); font-size: var(--text-sm); }
+.option .best-tag { align-self: flex-start; }
+.option[data-best] { border-color: var(--color-maroon); }
+
+/* The bank's view: a gold "for the pitch" tag, and the circles at risk. */
+.demo-tag { align-self: flex-start; padding: var(--space-3xs) var(--space-sm); border-radius: var(--radius-pill); background: var(--color-gold); color: var(--color-ink); font-size: var(--text-sm); font-weight: 600; }
+.bank-risk { display: flex; flex-direction: column; gap: var(--space-md); margin: 0; padding: 0; list-style: none; }
+.bank-risk > li { display: flex; flex-direction: column; gap: var(--space-xs); padding-block: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
+.bank-risk ul { display: flex; flex-direction: column; gap: var(--space-3xs); margin: 0; padding: 0; list-style: none; }

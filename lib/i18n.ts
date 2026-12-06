@@ -340,6 +340,37 @@ const WORDS: Record<string, string> = {
   "Use Fast-forward to make the first payout.": "استخدم «تقديم الوقت» لإجراء أول دفعة.",
   "Tap a code to check it": "اضغط على رمز للتحقق منه",
   "Picked": "اختير",
+  "Best fit for you": "الأنسب لك",
+
+  // The bank's view
+  "Bank": "البنك",
+  "view": "عرض",
+  "For the pitch": "للعرض التقديمي",
+  "The bank's view": "ما يراه البنك",
+  "Members never see this page. Every figure comes from the demo on this device.": "لا يرى الأعضاء هذه الصفحة. كل رقم هنا من العرض على هذا الجهاز.",
+  "Money": "المال",
+  "Deposits held": "التأمينات المحفوظة",
+  "Cover fees earned": "رسوم التغطية المكتسبة",
+  "Still to be paid back": "ما زال ينتظر السداد",
+  "Collected": "المبالغ المحصّلة",
+  "Paid out": "المبالغ المدفوعة",
+  "Circles": "الجمعيات",
+  "People in running circles": "الأعضاء في الجمعيات الجارية",
+  "Circles at risk": "جمعيات معرّضة للخطر",
+  "No circle is at risk right now.": "لا توجد جمعية معرّضة للخطر الآن.",
+  "At risk": "معرّضة للخطر",
+  "Building a credit record": "بناء سجل ائتماني",
+  "People with no credit score, and how they pay": "أشخاص بلا درجة ائتمانية، وطريقة دفعهم",
+  "Nobody without a credit score yet": "لا يوجد أحد بلا درجة ائتمانية بعد",
+  "Sign up as Priya or Khalid to see one.": "سجّل باسم بريا أو خالد لترى ذلك.",
+  "Nickname": "اللقب",
+  "Circle": "الجمعية",
+  "We covered": "غطّينا",
+  "How the bank gains": "ما يكسبه البنك",
+  "Deposits: the bank holds them for as long as each circle runs.": "التأمينات: يحتفظ بها البنك طوال مدة كل جمعية.",
+  "Payment records: people with no credit score build one, and the bank can offer them more.": "سجلات الدفع: من ليست لديه درجة ائتمانية يبني سجلاً، ويستطيع البنك أن يقدّم له المزيد.",
+  "Back to the app": "العودة إلى التطبيق",
+  "It is the smallest amount.": "هذا أصغر مبلغ.",
 };
 
 // --- Sentences with numbers, amounts, dates or names ---------------------------
@@ -498,11 +529,25 @@ const PATTERNS: [string, string][] = [
   ["That is {x}.", "وهو «{x}»."],
   ["This does not match the payout record ({x}).", "لا يطابق سجل الدفعات («{x}»)."],
 
+  // The bank's view
+  ["{p} of {$a} covered", "{p} من {a} تمت تغطيتها"],
+  ["Cover fees: {p} of every amount we cover, paid back on payday.", "رسوم التغطية: {p} من كل مبلغ نغطّيه، تُسدَّد في يوم الراتب."],
+  ["{x} has {$a} to pay back on the {@d}", "على «{x}» سداد {a} يوم {d}"],
+  ["{x} has been paid and has a high risk score ({#s})", "استلم «{x}» دفعته ودرجة المخاطر لديه مرتفعة ({s})"],
+
+  // Best fit (Join)
+  ["Best fit for you: {$a} a month", "الأنسب لك: {a} شهرياً"],
+  ["With the {$x} you already pay, you would pay {$a} a month, {p} of your salary.", "مع {x} التي تدفعها حالياً، ستدفع {a} شهرياً، أي {p} من راتبك."],
+  ["We suggest keeping it to {p} or less, so your risk score stays lower.", "ننصح بألا يتجاوز ذلك {p}، لتبقى درجة المخاطر لديك أقل."],
+  ["Anything over {p} adds to your risk score.", "أي نسبة فوق {p} ترفع درجة المخاطر لديك."],
+  ["It leaves you {$a} under your limit.", "ويبقى لك {a} دون حدّك."],
+
   // Last: patterns that start with an open capture
   ["Now the {@d}.", "اليوم: {d}."],
   ["On the {@d}.", "يوم {d}."],
   ["On the {@d}", "يوم {d}"],
   ["{$a} is {p} of your salary", "{a} تساوي {p} من راتبك"],
+  ["{$a} is {p} of your salary.", "{a} تساوي {p} من راتبك."],
   ["{$a} came out of your bank account on payday, including the {$f} fee.", "خُصم {a} من حسابك البنكي في يوم الراتب، شاملاً رسوم {f}."],
   ["{$a} comes out of your bank account on the {@d}.", "يُخصم {a} من حسابك البنكي يوم {d}."],
   ["{$a} comes out of your bank account on the {@d}, including the {$f} fee.", "يُخصم {a} من حسابك البنكي يوم {d}، شاملاً رسوم {f}."],

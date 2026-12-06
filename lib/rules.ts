@@ -32,6 +32,7 @@ export const RISK_POINTS_RECEIVED = 10; // already received the pot while other 
 export const RISK_RECEIVED_THRESHOLD = 30; // "other factors above 30"
 export const BAND_AMBER_FROM = 30; // 0-29 green
 export const BAND_RED_FROM = 60; // 30-59 amber, 60-100 red
+export const SUGGEST_SHARE = RISK_AFFORD_MID; // best fit: everything you pay stays at 10% of salary or less
 
 /** When each risk factor adds points, in plain words (shown under "How we worked it out"). */
 export const RISK_RULES: Record<RiskFactor["key"], string> = {
@@ -123,6 +124,35 @@ export function checkEligibility(person: Applicant, contribution: number, alread
 /** The first plain-language block, for one-line summaries. */
 export function firstBlock(e: Eligibility): string | null {
   return e.reasons.find((r) => r.kind === "block")?.text ?? null;
+}
+
+export type Suggestion = { amount: number; reasons: string[] };
+
+/**
+ * "Best fit for you" on the Join page: the largest amount you can join where
+ * everything you pay a month (this circle and your other running ones) stays
+ * at 10% of your salary or less, the share that adds nothing to the risk
+ * score. If even the smallest amount is over 10%, the smallest amount you can
+ * join. Null when no amount passes the entry check.
+ */
+export function suggestAmount(person: Applicant, alreadyPaying = 0): Suggestion | null {
+  const allowed = AMOUNT_OPTIONS.filter((a) => checkEligibility(person, a, alreadyPaying).allowed);
+  if (allowed.length === 0) return null;
+  const comfortable = allowed.filter((a) => a + alreadyPaying <= person.monthlyIncome * SUGGEST_SHARE + 1e-9);
+  const amount = comfortable.length > 0 ? comfortable[comfortable.length - 1] : allowed[0];
+  const total = amount + alreadyPaying;
+  const share = formatPercent(total / person.monthlyIncome);
+  const limit = roundOMR(person.monthlyIncome * AFFORDABILITY_CAP);
+  const reasons = [
+    alreadyPaying > 0
+      ? `With the ${formatOMR(alreadyPaying)} you already pay, you would pay ${formatOMR(total)} a month, ${share} of your salary.`
+      : `${formatOMR(amount)} is ${share} of your salary.`,
+    comfortable.length > 0
+      ? `We suggest keeping it to ${formatPercent(SUGGEST_SHARE)} or less, so your risk score stays lower.`
+      : `It is the smallest amount. Anything over ${formatPercent(SUGGEST_SHARE)} adds to your risk score.`,
+    `It leaves you ${formatOMR(roundOMR(limit - total))} under your limit.`,
+  ];
+  return { amount, reasons };
 }
 
 // --- Risk score -------------------------------------------------------------

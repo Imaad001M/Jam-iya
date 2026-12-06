@@ -73,6 +73,23 @@ test("every entry check reason reads in Arabic", () => {
   }
 });
 
+test("the bank's at-risk reasons read in Arabic", async () => {
+  const { circleHealth } = await import("./bank.ts");
+  for (const states of [runCircle("faisal", 50, 6), runCircle("khalid", 100, 3)]) {
+    for (const s of states) for (const c of s.circles) for (const r of circleHealth(s, c).reasons) assertArabic(r);
+  }
+});
+
+test("every best-fit reason reads in Arabic", async () => {
+  const { suggestAmount } = await import("./rules.ts");
+  for (const { profile } of DEMO_PROFILES) {
+    for (const paying of [0, 30]) {
+      for (const r of suggestAmount(profile, paying)?.reasons ?? []) assertArabic(r);
+    }
+  }
+  for (const r of suggestAmount({ monthlyIncome: 80, creditScore: 700 })!.reasons) assertArabic(r);
+});
+
 test("fixed texts: rules, people, nicknames, bureau results", () => {
   for (const rule of Object.values(RISK_RULES)) assertArabic(rule);
   for (const p of DEMO_PROFILES) {

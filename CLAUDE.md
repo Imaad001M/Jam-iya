@@ -89,7 +89,7 @@ DRAW_DAY = 28                // collection and draw day
 2. **Sign up** (`/signup`): the credit and salary disclosure, ready-made people, or your own figures
 3. **Join** (`/join`): amount, period (with the eligibility reason per option), summary with consent
 4. **Circle** (`/circles/[id]`): waiting room, countdown, ring, draw reveal, members (aliases), draws with codes, your position (deposit, risk, nudge, bridge cover)
-5. **Inbox** (`/notifications`). The bank view is hidden: not shown in the app.
+5. **Inbox** (`/notifications`). The bank view (`/bank`) opens only from the Demo panel, for the pitch; members never see it.
 6. **Demo controls** (floating): Fast-forward to draw, Short at next draw, Reset demo
 
 ## LLM usage (optional layer, template fallback required)

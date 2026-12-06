@@ -22,7 +22,7 @@ export function circleHealth(state: DemoState, circle: Circle): CircleHealth {
   for (const a of state.advances) {
     if (a.circleId === circle.id && a.status === "active") {
       reasons.push(
-        `${alias(a.memberId)} has ${formatOMR(a.amount + a.fee)} of bridge cover to repay on the ${ordinalDay(a.repayOn)} of ${monthLabel(a.repayMonth)}`,
+        `${alias(a.memberId)} has ${formatOMR(a.amount + a.fee)} to pay back on the ${ordinalDay(a.repayOn)} of ${monthLabel(a.repayMonth)}`,
       );
     }
   }
@@ -30,7 +30,7 @@ export function circleHealth(state: DemoState, circle: Circle): CircleHealth {
     const m = byId.get(id);
     if (!m) continue;
     const risk = riskInCircle(m, circle);
-    if (risk.band === "red") reasons.push(`${alias(id)} has received the pot and is high risk (${risk.score}, red)`);
+    if (risk.band === "red") reasons.push(`${alias(id)} has been paid and has a high risk score (${risk.score})`);
   }
   return { circle, atRisk: reasons.length > 0, reasons };
 }
