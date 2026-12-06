@@ -147,8 +147,6 @@ const WORDS: Record<string, string> = {
   "Paying on time like this can help your credit score.": "الدفع في الموعد هكذا يمكن أن يحسّن درجتك الائتمانية.",
   "You have no credit score yet.": "ليست لديك درجة ائتمانية بعد.",
   "This record shows how you pay, and can help you get one.": "هذا السجل يبيّن طريقة دفعك، ويمكن أن يساعدك في الحصول عليها.",
-  "In a real launch, the bank would share this record with the credit bureau only with your OK.":
-    "عند الإطلاق الفعلي، لن يشارك البنك هذا السجل مع مكتب الائتمان إلا بموافقتك.",
 
   // Ask a question
   "Ask a question": "اسأل سؤالاً",

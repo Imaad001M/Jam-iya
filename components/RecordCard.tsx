@@ -42,7 +42,6 @@ export function RecordCard({ state, me }: { state: DemoState; me: Member }) {
           <li key={l}>{t(l)}</li>
         ))}
       </ul>
-      <p className="text-sm text-muted">{t("In a real launch, the bank would share this record with the credit bureau only with your OK.")}</p>
     </section>
   );
 }
