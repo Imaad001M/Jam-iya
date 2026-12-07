@@ -116,3 +116,7 @@ Prompt the model to use ONLY the facts provided and never invent numbers. If the
 Steps 1 to 10 are done, and the app has since been generalized (open sign-up, amount and period, matching, random draw, deposit, gold accent, emerald and ivory palette).
 
 After each step: tell me what changed, how to run it, and what to check in the browser. Then commit.
+
+## Commits
+
+Never add a "Co-Authored-By" line (or any Claude attribution) to commit messages. Commits are authored by Imaad only.
